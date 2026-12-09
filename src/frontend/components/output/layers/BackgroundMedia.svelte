@@ -54,7 +54,8 @@
         <!-- prevent showing controls in output -->
         {#if $special.hideCursor || $playerVideos[id]?.type !== "youtube"}<div class="overlay" />{/if}
         <!-- on:ended={videoEnded} -->
-        <Player {outputId} {id} on:loaded />
+        <!-- SoftView: mirrors (e.g. stage "current output") never play the sound -->
+        <Player {outputId} {id} {mirror} on:loaded />
     {/if}
 </OutputTransition>
 

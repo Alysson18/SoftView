@@ -9,6 +9,7 @@
     export let id
     // export let outputId
     export let preview
+    export let mirror = false // SoftView: copy of another output (stage), always muted
 
     // export let startAt = 0
 
@@ -22,6 +23,7 @@
             autoplay: 1,
             loop: videoData.loop,
             fs: 0,
+            mute: 1, // SoftView: start muted, the sound is turned on only in the audible output (avoids double audio)
             rel: 0,
             controls: $special.hideCursor ? 0 : 1
             // enablejsapi: 1
@@ -67,7 +69,16 @@
     let seeking = false
     $: if (!seeking && videoTime !== undefined) seekPlayer()
     function seekPlayer() {
-        if (!player || !loaded || Math.abs(player.getCurrentTime() - videoTime) < 2) return
+        if (!player || !loaded) return
+        // SoftView: don't seek while YouTube is buffering, and allow more drift while playing in outputs,
+        // otherwise a slow window keeps seeking -> buffering -> seeking (video freezes)
+        let state = -1
+        try {
+            state = player.getPlayerState()
+        } catch {}
+        if (state === 3 && !preview) return
+        const maxDrift = preview || videoData.paused ? 2 : 5
+        if (Math.abs(player.getCurrentTime() - videoTime) < maxDrift) return
 
         seeking = true
         player.seekTo(videoTime, true)
@@ -84,7 +95,7 @@
     }
 
     // mute state
-    $: shouldBeMuted = preview || $currentWindow !== "output" ? true : !!videoData.muted
+    $: shouldBeMuted = preview || mirror || $currentWindow !== "output" ? true : !!videoData.muted
     $: if (player && loaded && shouldBeMuted !== undefined) {
         if (shouldBeMuted) {
             if (!player.isMuted()) player.mute()

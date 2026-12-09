@@ -9,11 +9,12 @@
     export let id
     // export let outputId
     export let preview
+    export let mirror = false // SoftView: copy of another output (stage), always muted
 
     // export let startAt = 0
 
-    let shouldBeMuted = preview || $currentWindow !== "output" ? true : !!videoData.muted
-    $: if (videoData) shouldBeMuted = preview || $currentWindow !== "output" ? true : !!videoData.muted
+    let shouldBeMuted = preview || mirror || $currentWindow !== "output" ? true : !!videoData.muted
+    $: if (videoData) shouldBeMuted = preview || mirror || $currentWindow !== "output" ? true : !!videoData.muted
 
     const options = {
         autoplay: true,
