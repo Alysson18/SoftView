@@ -1076,8 +1076,8 @@
         opacity: 0.6;
     }
     .lookBar.obs {
-        background-color: #1f1a12;
-        border: 1px solid rgb(255 149 0 / 0.35);
+        background-color: #172119;
+        border: 1px solid rgb(46 204 64 / 0.35);
     }
     .lookBar.obs select {
         flex: 1 1 180px;

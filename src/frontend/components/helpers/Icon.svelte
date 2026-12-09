@@ -23,11 +23,11 @@
 
     const gradientId = `icon-gradient-${uid(5)}`
     export let gradientColor: string | null = null
-    let baseColor = gradientColor || "#ff9500"
+    let baseColor = gradientColor || "#2ECC40"
     $: if ($themes[$theme]) updateBaseColor()
     function updateBaseColor() {
         if (gradientColor) return
-        baseColor = $themes[$theme]?.colors?.secondary || "#ff9500"
+        baseColor = $themes[$theme]?.colors?.secondary || "#2ECC40"
     }
 
     // smaller change

@@ -141,10 +141,10 @@ export const mainResponses: MainResponses = {
     [Main.EVENTS]: (a) => events.set(a),
     [Main.MEDIA]: (a) => media.set(a),
     [Main.THEMES]: (a) => {
-        themes.set(Object.keys(a).length ? a : clone(defaultThemes))
-
-        // update if themes are loaded after settings
-        if (get(theme) !== "default") updateThemeValues(get(themes)[get(theme)])
+        // SoftView: fixed green theme, an old saved "default" (orange) is replaced
+        themes.set({ ...(Object.keys(a).length ? a : {}), default: clone(defaultThemes.default) })
+        theme.set("default")
+        updateThemeValues()
     },
     [Main.DRIVE_API_KEY]: (a) => driveKeys.set(a),
     [Main.HISTORY]: (a) => {

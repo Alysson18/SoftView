@@ -250,7 +250,9 @@ export function restartOutputs(specificId = "") {
     })
 }
 
-export function updateThemeValues(themeValues: Themes) {
+export function updateThemeValues(_themeValues?: Themes) {
+    // SoftView: the theme is fixed (green), saved themes are ignored
+    const themeValues = defaultThemes.default
     if (!themeValues?.colors) return
 
     Object.entries(themeValues.colors || {}).forEach(([key, value]) => document.documentElement.style.setProperty("--" + key, value))
@@ -391,7 +393,11 @@ const updateList: { [key in SaveListSettings | SaveListSyncedSettings]: any } = 
     interactions: (v: any) => interactions.set(v),
     audioStreams: (v: any) => audioStreams.set(v),
     audioPlaylists: (v: any) => audioPlaylists.set(v),
-    theme: (v: any) => theme.set(v),
+    theme: () => {
+        // SoftView: fixed theme
+        theme.set("default")
+        updateThemeValues()
+    },
     transitionData: (v: any) => transitionData.set(v),
     audioChannelsData: (v: any) => audioChannelsData.set(v),
     emitters: (v: any) => emitters.set(v),

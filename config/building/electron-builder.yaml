@@ -53,6 +53,9 @@ nsis:
     createStartMenuShortcut: true
     shortcutName: SoftView
     uninstallDisplayName: SoftView
+    # SoftView: installing over an existing SoftView only updates it (same appId), settings/shows are kept
+    perMachine: false
+    deleteAppDataOnUninstall: false
     installerLanguages:
         - pt_BR
     language: "1046"

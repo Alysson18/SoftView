@@ -241,7 +241,7 @@
     }
     .top :global(button.isActive svg) {
         fill: var(--secondary) !important;
-        filter: drop-shadow(0 0 4px rgb(255 149 0 / 0.4));
+        filter: drop-shadow(0 0 4px rgb(46 204 64 / 0.4));
     }
 
     .title {
