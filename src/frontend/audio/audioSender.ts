@@ -241,7 +241,8 @@ export class AudioSender {
         const targets = new Set<string>()
 
         const connections = get(audioRouting)?.connections || []
-        const isIcecastEnabled = get(special)?.icecast?.enabled ?? true
+        // SoftView: Icecast removed (streaming is done with OBS/PRISM)
+        const isIcecastEnabled = false
 
         if (isIcecastEnabled) {
             for (let i = 0; i < connections.length; i++) {
@@ -338,7 +339,8 @@ export class AudioSender {
         if (this.sendOutputShowAudio()) return true
 
         const connections = get(audioRouting)?.connections || []
-        const isIcecastEnabled = get(special)?.icecast?.enabled ?? true
+        // SoftView: Icecast removed (streaming is done with OBS/PRISM)
+        const isIcecastEnabled = false
         if (isIcecastEnabled) {
             for (let i = 0; i < connections.length; i++) {
                 if (connections[i].to.includes("icecast")) return true

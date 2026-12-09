@@ -18,7 +18,6 @@
     import ShowActions from "../ShowActions.svelte"
     import MediaControls from "../tools/MediaControls.svelte"
     import ClearButtons from "./ClearButtons.svelte"
-    import IcecastStatus from "./IcecastStatus.svelte"
     import MultiOutputs from "./MultiOutputs.svelte"
     import PreviewOutputs from "./PreviewOutputs.svelte"
     import SpotifyController from "./SpotifyController.svelte"
@@ -282,7 +281,6 @@
             </div>
         {/if}
 
-        <IcecastStatus />
         <SpotifyController />
     {/if}
 </div>

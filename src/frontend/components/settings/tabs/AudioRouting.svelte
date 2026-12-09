@@ -69,8 +69,8 @@
 
     const fixedOutputs = [
         { id: "speaker_default", name: translateText("audio.speakers"), type: "speaker" },
-        { id: "network_default", name: translateText("settings.network_output"), type: "network" },
-        { id: "icecast", name: "Icecast", type: "icecast" }
+        { id: "network_default", name: translateText("settings.network_output"), type: "network" }
+        // SoftView: no Icecast output (streaming is done with OBS/PRISM)
     ]
 
     let availableAudioInputs: { value: string; label: string; channels: number }[] = []
@@ -243,6 +243,10 @@
     }
 
     onMount(() => {
+        // SoftView: drop old connections to the removed Icecast output
+        if (($audioRouting?.connections || []).some((c) => c.to === "icecast" || c.from === "icecast")) {
+            audioRouting.update((a) => ({ ...a, connections: (a.connections || []).filter((c) => c.to !== "icecast" && c.from !== "icecast") }))
+        }
         syncOutputAudioChannels()
         sortChannelsOnMount()
         refreshDevices()
