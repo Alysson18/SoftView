@@ -154,7 +154,7 @@
 
         {#if $spotifyState.isPlaying}
             <div class="fade-btn-wrap" class:show-fade={isHovering || $spotifyIsFading}>
-                <MaterialButton variant="outlined" on:click={fadePause} style="padding: 4px 8px;margin-top: 5px;background: none;" title="media.fade_out" disabled={$spotifyIsFading}>
+                <MaterialButton variant="outlined" on:click={() => fadePause()} style="padding: 4px 8px;margin-top: 5px;background: none;" title="media.fade_out" disabled={$spotifyIsFading}>
                     <!-- <Icon id="volume_down" white /> -->
                     <Icon id="clear" white />
                     <p><T id="media.fade_out" /></p>

@@ -1,4 +1,5 @@
 import { get } from "svelte/store"
+import { isSamePath } from "./mediaAction"
 import { uid } from "uid"
 import { gainToDb, MIN_DB } from "../../audio/dBUtils"
 import { actionHistory, actions, audioPlaylists, audioRouting, audioStreams, outputs, runningActions, scenes, shows, stageShows, styles } from "../../stores"
@@ -154,13 +155,21 @@ export function checkStartupActions() {
     customActionActivation("startup")
 }
 
-export function customActionActivation(id: string, specificActivation: any = null) {
+export function customActionActivation(id: string, specificActivation: any = null, options: { onlySpecific?: boolean } = {}) {
     let actionTriggered = false
     Object.keys(get(actions)).forEach((actionId) => {
         const action = get(actions)[actionId]
 
         if (action.customActivation !== id || action.enabled === false) return
-        if (specificActivation && action.specificActivation?.includes(id) && (!action.specificActivation.split("__")[1] || action.specificActivation.split("__")[1] !== specificActivation)) return
+
+        // value after the first "__" (file paths can contain "__"), empty = any
+        const specific = action.specificActivation?.startsWith(id + "__") ? action.specificActivation.slice(id.length + 2) : ""
+        if (options.onlySpecific && !specific) return
+        if (specific) {
+            if (!specificActivation) return
+            const isVideo = id === "video_end" || id === "video_start"
+            if (isVideo ? !isSamePath(specific, specificActivation) : specific !== specificActivation) return
+        }
 
         runAction(action, { source: "custom_activation" })
         actionTriggered = true

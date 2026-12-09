@@ -11,7 +11,10 @@
     import SettingsTabs from "./components/settings/SettingsTabs.svelte"
     import Projects from "./components/show/Projects.svelte"
     import Show from "./components/show/Show.svelte"
-    import ShowTools from "./components/show/ShowTools.svelte"
+    import Library from "./components/show/Library.svelte"
+    import RightTabs from "./components/output/RightTabs.svelte"
+    import OutputHeader from "./components/output/OutputHeader.svelte"
+    import SoftModal from "./components/main/SoftModal.svelte"
     import StageLayouts from "./components/stage/StageLayouts.svelte"
     import Resizeable from "./components/system/Resizeable.svelte"
     import Timeline from "./components/timeline/Timeline.svelte"
@@ -40,9 +43,14 @@
         <Resizeable id="leftPanel">
             <div class="left">
                 {#if page === "show"}
-                    {#key $activeProfile}
-                        <Projects />
-                    {/key}
+                    <div class="playlists">
+                        {#key $activeProfile}
+                            <Projects />
+                        {/key}
+                    </div>
+                    {#if !$focusMode}
+                        <Library />
+                    {/if}
                 {:else if page === "edit"}
                     <Navigation />
                 {:else if page === "stage"}
@@ -55,6 +63,7 @@
             </div>
         </Resizeable>
 
+        <div class="centerColumn">
         <div class="center">
             {#if page === "show"}
                 {#if $focusMode}
@@ -73,13 +82,20 @@
             {/if}
         </div>
 
+        <!-- bottom bin (drawer), only below the center area -->
+        {#if $loaded && (page === "show" || page === "edit")}
+            <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && (page === "show" || page === "edit")} />
+        {/if}
+        </div>
+
         <Resizeable id="rightPanel" let:width side="right">
             <div class="right" class:row={width > DEFAULT_WIDTH * 1.8}>
+                {#if page === "show"}
+                    <OutputHeader />
+                {/if}
                 <Preview />
                 {#if page === "show"}
-                    {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined) && !$focusMode}
-                        <ShowTools />
-                    {/if}
+                    <RightTabs />
                 {:else if page === "edit"}
                     {#if $activeEdit.type === "media" || $activeEdit.type === "camera"}
                         <LazyLoad component={() => import("./components/edit/MediaTools.svelte")} show={$activeEdit.type === "media" || $activeEdit.type === "camera"} />
@@ -115,10 +131,6 @@
         </Resizeable>
     {/if}
 
-    {#if $loaded && (page === "show" || page === "edit")}
-        <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && (page === "show" || page === "edit")} />
-    {/if}
-
     {#if $showChangeProfileMenu && $activeProfile !== null}
         <ProfileChangerMenu />
     {/if}
@@ -126,6 +138,8 @@
     {#if $ai.enabled}
         <AiFloating />
     {/if}
+
+    <SoftModal />
 
     <Tipbar />
 </div>
@@ -145,6 +159,22 @@
 
     .row {
         flex: 1;
+        overflow: hidden;
+    }
+
+    .centerColumn {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .playlists {
+        flex: 0 1 58%;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
     }
 

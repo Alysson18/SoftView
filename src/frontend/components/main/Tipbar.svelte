@@ -63,7 +63,7 @@
             {message}
 
             {#if activeMessage === "donate"}
-                <MaterialButton style="margin-left: 10px;padding: 2px 10px;background: linear-gradient(160deg, #f0008c 0%, #d100db 10%, #b300f0 30%, #9000f0 50%, #8000f0 100%) !important;" on:click={donate}>
+                <MaterialButton style="margin-left: 10px;padding: 2px 10px;background: linear-gradient(160deg, #ffad33 0%, #ff9500 50%, #ff6a00 100%) !important;" on:click={donate}>
                     <span style="font-weight: bold;color: white;">Donate</span>
                     <Icon id="launch" white />
                 </MaterialButton>
@@ -90,7 +90,7 @@
 
         /* border-top: 1px solid; */
         border-bottom: 2px solid;
-        border-image: linear-gradient(160deg, #8000f0 0%, #9000f0 10%, #b300f0 30%, #d100db 50%, #f0008c 100%) 1;
+        border-image: linear-gradient(160deg, #ff6a00 0%, #ff9500 50%, #ffad33 100%) 1;
     }
 
     .text {

@@ -9,19 +9,14 @@
     import Icon from "../../helpers/Icon.svelte"
     import T from "../../helpers/T.svelte"
     import { getActiveOutputs, getFirstOutputIdWithBackground, isOutCleared, outputSlideHasContent, setOutput } from "../../helpers/output"
+    import { getExtension, getMediaType } from "../../helpers/media"
     import { getLayoutRef } from "../../helpers/show"
     import { getFewestOutputLines, getItemWithMostLines, playNextGroup, playPreviousGroup, updateOut } from "../../helpers/showActions"
     import { _show } from "../../helpers/shows"
     import { newSlideTimer } from "../../helpers/tick"
     import Button from "../../inputs/Button.svelte"
-    import MaterialButton from "../../inputs/MaterialButton.svelte"
     import ShowActions from "../ShowActions.svelte"
-    import Audio from "../tools/Audio.svelte"
     import MediaControls from "../tools/MediaControls.svelte"
-    import NextTimer from "../tools/NextTimer.svelte"
-    import Overlay from "../tools/Overlay.svelte"
-    import Show from "../tools/Show.svelte"
-    import TimerControls from "../tools/TimerControls.svelte"
     import ClearButtons from "./ClearButtons.svelte"
     import MultiOutputs from "./MultiOutputs.svelte"
     import PreviewOutputs from "./PreviewOutputs.svelte"
@@ -210,8 +205,6 @@
     }
 
     // slide timer
-    let timer: any = {}
-    $: timer = outputId && $slideTimers[outputId] ? $slideTimers[outputId] : {}
     $: Object.entries($outputs).forEach(([id, output]) => {
         if ((Object.keys($outputs)?.length > 1 && !output.enabled) || output.stageOutput) return
         if (!output.out?.transition || $slideTimers[id]?.timer) return
@@ -256,12 +249,16 @@
         <PreviewOutputs />
 
         <div class="top">
-            <MaterialButton class="hide" icon="hide" style="z-index: 2;" title="preview._hide_preview" on:click={() => (enablePreview = false)} />
             <!-- disable before hiding: disableTransitions={!enablePreview} -->
-            <MultiOutputs />
-            <div class="preview-meter">
-                <AudioMeter channelId="main" preview />
+            <div class="outputArea">
+                <MultiOutputs />
+                <div class="preview-meter">
+                    <AudioMeter channelId="main" preview />
+                </div>
             </div>
+            {#if $activePage === "show"}
+                <ClearButtons vertical bind:autoChange activeClear={updatedActiveClear} on:update={(e) => (activeClear = e.detail)} />
+            {/if}
         </div>
     {:else}
         <Button on:click={() => (enablePreview = true)} style="width: 100%;" center dark>
@@ -277,27 +274,12 @@
     {/if}
 
     {#if $activePage === "show"}
-        <div class="section" style="margin-top: 2px;">
-            <ClearButtons bind:autoChange activeClear={updatedActiveClear} on:update={(e) => (activeClear = e.detail)} />
-
-            {#if updatedActiveClear === "background"}
+        <!-- SoftView: only video controls here (timers/slide/audio stay in their own panels) -->
+        {#if currentBgOutput?.out?.background?.type === "video" || getMediaType(getExtension(currentBgOutput?.out?.background?.path || "")) === "video"}
+            <div class="section" style="margin-top: 2px;">
                 <MediaControls currentOutput={currentBgOutput} outputId={backgroundOutputId} />
-            {:else if updatedActiveClear === "slide"}
-                <Show {currentOutput} {ref} {linesIndex} {maxLines} />
-            {:else if updatedActiveClear === "overlays"}
-                <Overlay {currentOutput} />
-            {:else if updatedActiveClear === "audio"}
-                <Audio />
-            {:else if updatedActiveClear === "nextTimer"}
-                {#if Object.keys($overlayTimers).length}
-                    <!-- WIP display overlay timer time -->
-                {:else if timer?.timer}
-                    <NextTimer {currentOutput} timer={timer?.timer ? timer : { time: 0, paused: true, timer: {} }} />
-                {:else if $activeTimers}
-                    <TimerControls />
-                {/if}
-            {/if}
-        </div>
+            </div>
+        {/if}
 
         <SpotifyController />
     {/if}
@@ -311,6 +293,12 @@
     }
 
     .top {
+        display: flex;
+        position: relative;
+    }
+    .outputArea {
+        flex: 1;
+        min-width: 0;
         display: flex;
         position: relative;
     }

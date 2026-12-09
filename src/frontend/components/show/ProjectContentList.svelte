@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { softModal } from "../main/softModal"
     import { createEventDispatcher, onDestroy, onMount } from "svelte"
     import { fade } from "svelte/transition"
     import type { ProjectShowRef, Tree } from "../../../types/Projects"
@@ -17,7 +18,6 @@
     import { getExtension, getFileName, getMediaType, removeExtension } from "../helpers/media"
     import T from "../helpers/T.svelte"
     import { joinTimeBig } from "../helpers/time"
-    import FloatingInputs from "../input/FloatingInputs.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import ShowButton from "../inputs/ShowButton.svelte"
     import Autoscroll from "../system/Autoscroll.svelte"
@@ -502,12 +502,11 @@
         </div>
     {/if}
 
-    <FloatingInputs gradient style="width: 50px;height: 50px;border: none;">
-        <!-- {addMenuOpen ? 'border-color: white;' : ''} -->
-        <MaterialButton class="addButton" title={addMenuOpen ? "actions.close" : "context.addToProject"} style="width: 50px;height: 50px;" on:click={() => (addMenuOpen = !addMenuOpen)} on:dblclick={() => (addMenuOpen ? null : addSection())}>
-            <Icon id="add" size={1.5} style={addMenuOpen ? "transform: rotate(135deg);" : ""} white />
-        </MaterialButton>
-    </FloatingInputs>
+    <!-- SoftView: library modal instead of the floating "+" button -->
+    <div class="softAddBar">
+        <button class="softAdd" title="Adicionar músicas e apresentações ao culto" on:click={() => softModal.set("library")}>+ Adicionar ao culto</button>
+        <button class="softMore addButton" class:open={addMenuOpen} title={addMenuOpen ? "Fechar" : "Mais opções (seção, Bíblia, mídia, importar)"} on:click={() => (addMenuOpen = !addMenuOpen)}>⋯</button>
+    </div>
 {/if}
 
 <style>
@@ -608,9 +607,36 @@
 
     /* add menu */
 
+    .softAddBar {
+        display: flex;
+        gap: 4px;
+        padding: 6px 8px;
+        border-top: 1px solid rgb(255 255 255 / 0.06);
+    }
+    .softAddBar button {
+        background-color: var(--primary-lighter);
+        border: 1px solid #444;
+        border-radius: 4px;
+        color: var(--text);
+        font-family: inherit;
+        cursor: pointer;
+        padding: 6px 10px;
+    }
+    .softAddBar button:hover {
+        background-color: #3d3d3d;
+    }
+    .softAdd {
+        flex: 1;
+        font-weight: 600;
+    }
+    .softMore.open {
+        background-color: var(--secondary) !important;
+        color: var(--secondary-text);
+    }
+
     .addMenu {
         position: absolute;
-        bottom: 70px; /* 10px + 50px + 10px */
+        bottom: 50px; /* above the add bar */
         right: 12px;
 
         display: flex;
@@ -687,5 +713,45 @@
         flex-direction: column;
 
         background-color: var(--primary-darker);
+    }
+
+    /* SoftView: flat playlist with section pills (ProPresenter style) */
+    .listSection {
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+    }
+    .list :global(button.section) {
+        width: fit-content !important;
+        max-width: calc(100% - 30px);
+        min-height: 0;
+        margin: 6px 0 2px 22px;
+        padding: 1px 8px !important;
+        border: none !important;
+        border-radius: 3px !important;
+        font-size: 0.75em;
+        font-weight: 700;
+    }
+    #projectArea :global(button.tab:not(.section)) {
+        border-left: none !important;
+        border-radius: 0 !important;
+    }
+    #projectArea :global(button.tab.isActive:not(.section)) {
+        background-color: #0a5bd8 !important;
+        color: #fff;
+    }
+    #projectArea :global(button.showOutline) {
+        outline: none;
+    }
+    #projectArea :global(button.showOutline::after) {
+        content: "";
+        position: absolute;
+        inset-inline-end: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 5px solid transparent;
+        border-inline-start: 7px solid var(--secondary);
+        pointer-events: none;
     }
 </style>

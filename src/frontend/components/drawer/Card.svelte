@@ -8,6 +8,7 @@
     import Loader from "../main/Loader.svelte"
     import Label from "./Label.svelte"
 
+    export let framed = false
     export let loaded = true
     export let preview = false
     export let active = false
@@ -31,7 +32,7 @@
 </script>
 
 <!-- display: table; -->
-<div class="main" style="{outlineColor ? 'outline: 2px solid ' + outlineColor + ';' : ''}flex-direction: {mode === 'grid' ? 'column' : 'row'};width: {mainWidth}%;" class:preview class:active>
+<div class="main" class:framed style="{outlineColor && !framed ? 'outline: 2px solid ' + outlineColor + ';' : ''}flex-direction: {mode === 'grid' ? 'column' : 'row'};width: {mainWidth}%;" class:preview class:active>
     <div class="over" style="flex-direction: {mode === 'grid' ? 'column' : 'row'};width: 100%;" on:mousedown on:click on:dblclick on:keydown={triggerClickOnEnterSpace} tabindex="0" role="button">
         {#if preview}
             <div class="overlay" />
@@ -63,6 +64,48 @@
         display: flex;
         padding: 2px;
         position: relative;
+    }
+
+    /* framed: thumbnail with border + name below (media bin) */
+    .main.framed {
+        padding: 5px;
+    }
+    .main.framed .card {
+        border: 2px solid transparent;
+        border-radius: 3px;
+        overflow: hidden;
+        background-color: #000;
+    }
+    .main.framed .over:hover > .card {
+        border-color: #555;
+    }
+    .main.framed .hover.overlay,
+    .main.framed .overlay {
+        display: none;
+    }
+    .main.framed.active,
+    .main.framed.preview {
+        outline: none;
+    }
+    .main.framed.active .card {
+        border-color: var(--secondary);
+    }
+    .main.framed :global(.label) {
+        background-color: transparent;
+        height: 20px;
+        padding: 0 2px;
+        font-size: 0.8em;
+        color: #cfcfcf;
+        justify-content: flex-start;
+    }
+    .main.framed :global(.label p) {
+        text-align: start;
+        margin: 0 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .main.framed :global(.label .icon) {
+        display: none;
     }
 
     .over {

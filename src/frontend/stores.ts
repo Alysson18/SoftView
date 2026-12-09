@@ -325,7 +325,7 @@ export const scriptures: Writable<{ [key: string]: BibleCategories }> = writable
 export const scripturesCache: Writable<{ [key: string]: Bible }> = writable({}) // {}
 export const scriptureSettings: Writable<any> = writable({
     template: "scripture",
-    versesPerSlide: 3,
+    versesPerSlide: 1,
     verseNumbers: true,
     showVersion: false,
     showVerse: true,
@@ -358,14 +358,14 @@ export const activeScenes: Writable<{ [key: string]: string[] }> = writable({}) 
 export const special: Writable<any> = writable({}) // {}
 
 // SETTINGS
-export const language: Writable<string> = writable("en") // get locale
+export const language: Writable<string> = writable("pt_BR") // get locale
 export const autosave: Writable<string> = writable("15min") // "15min"
 export const timeFormat: Writable<string> = writable("24") // "24"
 export const alertUpdates: Writable<boolean> = writable(true) // true
 export const autoOutput: Writable<boolean> = writable(false) // false
 export const labelsDisabled: Writable<boolean> = writable(false) // false
 export const groupNumbers: Writable<boolean> = writable(true) // true
-export const fullColors: Writable<boolean> = writable(false) // false
+export const fullColors: Writable<boolean> = writable(true) // false
 export const formatNewShow: Writable<boolean> = writable(false) // false
 export const splitLines: Writable<number> = writable(0) // 0
 export const customizedIcons: Writable<any> = writable({ disabled: [], svg: [] }) // {disabled: [], svg: []}
@@ -401,7 +401,7 @@ export const maxConnections: Writable<number> = writable(10) // 10
 export const remotePassword: Writable<string> = writable("1234") // generate 4 numbers
 export const companion: Writable<any> = writable({ enabled: false }) // {}
 export const contentProviderData: Writable<{ [key in ContentProviderId]?: any }> = writable({}) // {}
-export const obsData: Writable<{ enabled?: boolean; connected?: boolean; ip?: string; port?: number; password?: string }> = writable({}) // {}
+export const obsData: Writable<{ enabled?: boolean; connected?: boolean; ip?: string; port?: number; password?: string; autoSceneOnLook?: boolean }> = writable({}) // {}
 
 // CLOUD
 export const cloudSyncData: Writable<{ enabled?: boolean; id?: string; deviceName?: string; team?: { id: string; churchId: string; name: string; count?: number }; cloudMethod?: "merge" | "read_only" | "upload" | "replace" }> = writable({}) // {}

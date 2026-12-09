@@ -180,7 +180,7 @@ export class VideoPlayer {
         else startPlayback()
 
         const type = options.muted && options.loop ? "background" : !options.muted && !options.loop ? "foreground" : null
-        videoStarting(type)
+        videoStarting(type, id)
 
         // AudioAnalyser.attach(path, audio)
 
@@ -347,6 +347,9 @@ export class VideoPlayer {
             }
             return finish()
         }
+
+        // automations waiting for this specific video to end
+        if (!videoEndFiredRecently(path)) customActionActivation("video_end", path, { onlySpecific: true })
 
         const background = get(outputs)[outputIds?.[0] || ""]?.out?.background
         // project media folder
@@ -905,13 +908,22 @@ styles.subscribe(() => {
     VideoPlayer.updateVolume(null, SCENE_FADE_DURATION)
 })
 
+// the ending check runs on every tick near the end: fire "this video ended" once
+const videoEndFired = new Map<string, number>()
+function videoEndFiredRecently(path: string) {
+    const now = Date.now()
+    if (now - (videoEndFired.get(path) || 0) < 4000) return true
+    videoEndFired.set(path, now)
+    return false
+}
+
 function videoEnding() {
     setTimeout(() => {
         customActionActivation("video_end")
     })
 }
-function videoStarting(type: "foreground" | "background" | null) {
-    customActionActivation("video_start")
+function videoStarting(type: "foreground" | "background" | null, path = "") {
+    customActionActivation("video_start", path || null)
 
     if (type === "foreground") customActionActivation("video_start_foreground")
     else if (type === "background") customActionActivation("video_start_background")

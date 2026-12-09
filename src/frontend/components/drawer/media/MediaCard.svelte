@@ -203,6 +203,14 @@
             return a
         })
     }
+
+    function formatDuration(seconds: number) {
+        seconds = Math.round(seconds)
+        const h = Math.floor(seconds / 3600)
+        const m = Math.floor((seconds % 3600) / 60)
+        const sec = String(seconds % 60).padStart(2, "0")
+        return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`
+    }
 </script>
 
 <SelectElem id="media" class="context #media_card" data={{ name, path, type, contentProvider }} {shiftRange} draggable fill>
@@ -220,6 +228,7 @@
         icon={thumbnail ? icon : null}
         white={type === "image"}
         showPlayOnHover
+        framed={$mediaOptions.mode === "grid"}
         checkered={$mediaOptions.mode === "grid" && mediaStyle.fit !== "blur" && !failed}
         on:mousedown={mousedown}
         on:click={click}
@@ -277,7 +286,10 @@
             </div>
         {:else if thumbnail}
             {#if thumbnailPath || loadFullImage}
-                <MediaLoader bind:loaded bind:hover bind:duration bind:videoElem {resolution} {type} {path} {thumbnailPath} {name} {mediaStyle} {loadFullImage} />
+                <MediaLoader bind:loaded bind:hover bind:duration bind:videoElem {resolution} {type} {path} {thumbnailPath} {name} {mediaStyle} {loadFullImage} getDuration={type === "video"} />
+            {/if}
+            {#if type === "video" && duration > 0 && $mediaOptions.mode === "grid"}
+                <span class="duration">{formatDuration(duration)}</span>
             {/if}
         {:else}
             <div class="icon">
@@ -288,6 +300,20 @@
 </SelectElem>
 
 <style>
+    .duration {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        z-index: 2;
+        padding: 0 4px;
+        border-radius: 2px;
+        background-color: rgb(0 0 0 / 0.7);
+        color: #fff;
+        font-size: 0.7em;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+    }
+
     .icon {
         display: flex;
         justify-content: center;

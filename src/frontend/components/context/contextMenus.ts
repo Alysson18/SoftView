@@ -123,6 +123,12 @@ export const contextMenuItems: { [key: string]: ContextMenuItem } = {
     slideGroups: { label: "context.changeGroup", icon: "groups", iconColor: "#ff97d9", items: ["rename", "recolor", "SEPARATOR", "LOAD_slide_groups"] },
     editSlideText: { label: "menu.edit", icon: "edit", iconColor: "#97c7ff" }, // actions.edit_slide_text
     selectAll: { label: "context.selectAll", icon: "select", shortcuts: ["Ctrl+A"] },
+    softview_screens: { label: "Telas", icon: "outputs" },
+    softview_appearance: { label: "Aparência das telas", icon: "screen" },
+    softview_web: { label: "Telas no navegador", icon: "web" },
+    softview_phone: { label: "Enviar do celular", icon: "media" },
+    softview_templates: { label: "Temas", icon: "templates" },
+    softview_format: { label: "Formato dos slides", icon: "lines" },
     text_copy: { label: "actions.copy", icon: "copy", iconColor: "#97c7ff", shortcuts: ["Ctrl+C"] },
     text_cut: { label: "actions.cut", icon: "cut", iconColor: "#97c7ff", shortcuts: ["Ctrl+X"] },
     text_paste: { label: "actions.paste", icon: "paste", iconColor: "#97c7ff", shortcuts: ["Ctrl+V"] },
@@ -189,10 +195,10 @@ export const contextMenuItems: { [key: string]: ContextMenuItem } = {
     effects_library_add: { label: "media.effects_library_add", icon: "effect", iconColor: "#fff1ad" },
     createSlideshow: { label: "context.create_slideshow", icon: "slide" },
     system_open: { label: "main.system_open", icon: "launch" },
-    media_type: { label: "clock.type", icon: "media", items: ["type_default", "type_background", "type_foreground"] },
-    type_default: { label: "example.default", icon: "autofill" },
-    type_background: { label: "preview.background", icon: "type_background" },
-    type_foreground: { label: "preview.foreground", icon: "type_foreground" },
+    media_type: { label: "Tocar como", icon: "media", items: ["type_default", "type_background", "type_foreground"] },
+    type_default: { label: "Automático (padrão)", icon: "autofill" },
+    type_background: { label: "Fundo / background (sem som, em loop, atrás da letra)", icon: "type_background" },
+    type_foreground: { label: "Principal / primeiro plano (com som, toca 1 vez)", icon: "type_foreground" },
     // LIVE
     startup_activate: { label: "actions.activate_on_startup", icon: "startup" },
     recording: { label: "actions.start_recording", icon: "record", iconColor: "#ff7a7a" },
@@ -238,7 +244,7 @@ export const contextMenuGroups = {
 export const contextMenuLayouts: { [key: string]: string[] } = {
     // MENU
     file: ["save", "import_more", "export_more", "SEPARATOR", "quit"],
-    edit: ["undo", "redo", "history", "SEPARATOR", "cut", "copy", "paste", "delete", "SEPARATOR", "selectAll"], // , "cut"
+    edit: ["undo", "redo", "history", "SEPARATOR", "cut", "copy", "paste", "delete", "SEPARATOR", "selectAll", "SEPARATOR", "softview_screens", "softview_appearance", "softview_web", "SEPARATOR", "softview_phone", "softview_templates", "softview_format"], // , "cut"
     view: ["focus_mode", "fullscreen"], // , "resetZoom", "zoomIn", "zoomOut"
     help: ["quick_search", "shortcuts", "docs", "quick_start_guide", "about"],
     // MAIN
@@ -299,7 +305,7 @@ export const contextMenuLayouts: { [key: string]: string[] } = {
     // , "addToShow"
     // show_in_explorer!!
     media: ["manage_media_tags", "media_tag_filter", "sort_media_by", "media_view"],
-    media_card: ["GROUP_open", "createSlideshow", "play_no_audio", "play_no_filters", "SEPARATOR", "favourite", "SEPARATOR", "media_tag_set", "media_tag_filter", "sort_media_by", "SEPARATOR", "system_open"],
+    media_card: ["GROUP_open", "media_type", "SEPARATOR", "createSlideshow", "play_no_audio", "play_no_filters", "SEPARATOR", "favourite", "SEPARATOR", "media_tag_set", "media_tag_filter", "sort_media_by", "SEPARATOR", "system_open"],
     // "addToFirstSlide",
     drawer_overlays: ["reset_defaults"],
     overlay_card: ["GROUP_open", "overlay_actions", "display_duration", "export", "SEPARATOR", "lock_to_output", "place_under_slide", "SEPARATOR", "rename", "recolor", "duplicate", "delete"], // "GROUP_rename_color"

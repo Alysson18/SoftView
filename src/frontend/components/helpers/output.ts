@@ -1831,8 +1831,20 @@ export function getOutputTransitions(slideData: SlideData | null, styleTransitio
     return clone(transitions)
 }
 
+export function isPptImageShow(showId: string | undefined) {
+    if (!showId || showId === "temp" || showId === "tempText") return false
+    const show = _show(showId).get()
+    if (!show) return false
+    if (show.origin === "ppt-images") return true
+    // shows imported before the origin flag existed: images live in the "imports/PowerPoint" data folder
+    return Object.values(show.media || {}).some((media: any) => /[\\/]imports[\\/]PowerPoint[\\/]/i.test(media?.path || ""))
+}
+
 export function getStyleTemplate(outSlide: OutSlide | null, currentStyle: Styles | undefined, slideDynamicValues?: { [key: string]: any }) {
     if (!currentStyle) return {} as Template
+
+    // SoftView: PowerPoint slides converted to images are shown as-is (no style template / fixed details on top)
+    if (isPptImageShow(outSlide?.id)) return {} as Template
 
     // scripture
     const reference = _show(outSlide?.id).get("reference")

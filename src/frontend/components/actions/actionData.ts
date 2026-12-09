@@ -42,6 +42,8 @@ export const actionData = {
     // MEDIA
     start_camera: { SECTION: "tabs.media", common: true, name: "actions.start_camera", icon: "camera", input: "camera" },
     start_screen: { common: true, name: "actions.start_screen", icon: "screen", input: "screen" },
+    start_media: { common: true, canAddMultiple: true, name: "Tocar mídia (vídeo/imagem)", icon: "media", input: "media" },
+    start_look: { common: true, name: "Mudar aparência (Louvor, Ofertas...)", icon: "screen", input: "look" },
     toggle_playing_media: { name: "actions.toggle_playing_media", icon: "pause" },
 
     // OVERLAYS
@@ -123,7 +125,8 @@ export const actionData = {
     // SPOTIFY
     spotify_play: { SECTION: "Spotify", name: "Spotify: media.play", icon: "play" },
     spotify_pause: { name: "Spotify: media.pause", icon: "pause" },
-    spotify_fade_out: { name: "Spotify: media.fade_out", icon: "clear" },
+    spotify_fade_out: { name: "Spotify: abaixar volume e pausar (fade out)", icon: "clear", input: "spotify_fade" },
+    spotify_fade_in: { name: "Spotify: retomar subindo o volume (fade in)", icon: "play", input: "spotify_fade" },
     spotify_next: { name: "Spotify: media.next", icon: "nextFull" },
     spotify_previous: { name: "Spotify: media.previous", icon: "previousFull" },
 

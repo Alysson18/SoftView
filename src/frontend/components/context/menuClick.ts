@@ -1,4 +1,5 @@
 import { get } from "svelte/store"
+import { screensModalTab, softModal } from "../main/softModal"
 import { uid } from "uid"
 import { EXPORT, OUTPUT } from "../../../types/Channels"
 import type { HistoryPages } from "../../../types/History"
@@ -183,6 +184,25 @@ const clickActions = {
     undo: () => undo(),
     redo: () => redo(),
     history: () => activePopup.set("history"),
+    softview_screens: () => {
+        screensModalTab.set("screens")
+        softModal.set("screens")
+    },
+    softview_appearance: () => {
+        screensModalTab.set("appearance")
+        softModal.set("screens")
+    },
+    softview_phone: () => softModal.set("phone"),
+    softview_format: () => softModal.set("format"),
+    softview_templates: () => {
+        activePage.set("show")
+        activeDrawerTab.set("templates")
+        drawer.update((a) => (a.height > 40 ? a : { height: 300, stored: null }))
+    },
+    softview_web: () => {
+        screensModalTab.set("web")
+        softModal.set("screens")
+    },
     cut: () => cut(),
     copy: () => copy(),
     copy_id: (obj: ObjData) => {
@@ -1786,6 +1806,20 @@ const clickActions = {
     type_default: (obj: ObjData) => {
         if (!obj.sel) return
 
+        // SoftView: single media file (right click on a media card)
+        if (obj.sel.id === "media") {
+            media.update((a) => {
+                obj.sel!.data.forEach((card) => {
+                    const path = card.path || card.id
+                    if (!path) return
+                    if (!a[path]) a[path] = { filter: "" }
+                    delete a[path].videoType
+                })
+                return a
+            })
+            return
+        }
+
         obj.sel.data.forEach((folderId) => {
             mediaFolders.update((a) => {
                 if (!a[folderId]) return a
@@ -1797,6 +1831,20 @@ const clickActions = {
     type_background: (obj: ObjData) => {
         if (!obj.sel) return
 
+        // SoftView: single media file (right click on a media card)
+        if (obj.sel.id === "media") {
+            media.update((a) => {
+                obj.sel!.data.forEach((card) => {
+                    const path = card.path || card.id
+                    if (!path) return
+                    if (!a[path]) a[path] = { filter: "" }
+                    a[path].videoType = "background"
+                })
+                return a
+            })
+            return
+        }
+
         obj.sel.data.forEach((folderId) => {
             mediaFolders.update((a) => {
                 if (!a[folderId]) return a
@@ -1807,6 +1855,20 @@ const clickActions = {
     },
     type_foreground: (obj: ObjData) => {
         if (!obj.sel) return
+
+        // SoftView: single media file (right click on a media card)
+        if (obj.sel.id === "media") {
+            media.update((a) => {
+                obj.sel!.data.forEach((card) => {
+                    const path = card.path || card.id
+                    if (!path) return
+                    if (!a[path]) a[path] = { filter: "" }
+                    a[path].videoType = "foreground"
+                })
+                return a
+            })
+            return
+        }
 
         obj.sel.data.forEach((folderId) => {
             mediaFolders.update((a) => {

@@ -6,7 +6,7 @@
     import { dbToGain, gainToDb, MIN_DB } from "../../audio/dBUtils"
     import { AudioRoutingManager } from "../../audio/routing/audioRoutingManager"
     import { cameraManager } from "../../media/cameraManager"
-    import { actions, activePopup, audioPlaylists, audioRouting, audioStreams, effects, effectsLibrary, groups, interactions, outputs, overlays, popupData, projects, scenes, shows, stageShows, styles, templates, timers, variables } from "../../stores"
+    import { actions, activePopup, audioPlaylists, audioRouting, audioStreams, effects, effectsLibrary, groups, interactions, outputs, overlays, popupData, projects, scenes, shows, special, stageShows, styles, templates, timers, variables } from "../../stores"
     import { translateText } from "../../utils/language"
     import { obsGetScenes } from "../../utils/obsTalk"
     import MetronomeInputs from "../drawer/audio/MetronomeInputs.svelte"
@@ -14,7 +14,9 @@
     import { keysToID, sortByName } from "../helpers/array"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import MaterialDropdown from "../inputs/MaterialDropdown.svelte"
+    import MediaActionInput from "./MediaActionInput.svelte"
     import MaterialNumberInput from "../inputs/MaterialNumberInput.svelte"
+    import MaterialToggleSwitch from "../inputs/MaterialToggleSwitch.svelte"
     import MaterialTextInput from "../inputs/MaterialTextInput.svelte"
     import { getGlobalGroupName } from "../show/tools/groups"
     import ChooseEmitter from "./ChooseEmitter.svelte"
@@ -36,6 +38,9 @@
         else if ((inputId === "index" || inputId === "disable_slide") && value?.index === undefined) updateValue("index", 0)
         else if (inputId === "volume" && value?.volume === undefined) updateValue("volume", 1)
     })
+
+    // SoftView: looks (Aparências)
+    $: lookOptions = Object.entries($special.looks || {}).map(([id, look]: [string, any]) => ({ value: id, label: look.name }))
 
     let dispatch = createEventDispatcher()
     function updateValue(key: string, e) {
@@ -169,6 +174,15 @@
             updateValue("", cam)
         }}
     />
+{:else if inputId === "look"}
+    <MaterialDropdown label="Aparência" options={lookOptions} value={value?.id || ""} on:change={(e) => updateValue("", { id: e.detail, name: $special.looks?.[e.detail]?.name || "" })} />
+{:else if inputId === "spotify_fade"}
+    <MaterialNumberInput label="Duração do fade (segundos)" value={value?.seconds ?? 3} defaultValue={3} min={0.5} max={30} step={0.5} on:change={(e) => updateValue("seconds", e.detail)} />
+    {#if actionId === "spotify_fade_in"}
+        <MaterialToggleSwitch label="Retomar mesmo se não foi pausado por automação" checked={!!value?.always} defaultValue={false} on:change={(e) => updateValue("always", e.detail)} />
+    {/if}
+{:else if inputId === "media"}
+    <MediaActionInput {value} on:change={(e) => updateValue("", e.detail)} />
 {:else if inputId === "microphone"}
     <MaterialDropdown
         label="settings.device"

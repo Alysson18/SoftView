@@ -21,6 +21,7 @@
     import MaterialButton from "../../inputs/MaterialButton.svelte"
     import MaterialDropdown from "../../inputs/MaterialDropdown.svelte"
     import MaterialFilePicker from "../../inputs/MaterialFilePicker.svelte"
+    import { videoExtensions } from "../../../values/extensions"
     import MaterialPopupButton from "../../inputs/MaterialPopupButton.svelte"
     import MaterialTextInput from "../../inputs/MaterialTextInput.svelte"
     import MaterialToggleSwitch from "../../inputs/MaterialToggleSwitch.svelte"
@@ -160,7 +161,9 @@
         let actionId = e.detail.id || ""
         if (!actionId) return
 
-        const canAddMultiple = actionData[actionId]?.canAddMultiple
+        // SoftView: any action can be repeated (a unique suffix keeps each one's own values)
+        const alreadyUsed = (action.triggers || []).some((id, i) => i !== (e.detail.index ?? index) && id.split(":")[0] === actionId.split(":")[0])
+        const canAddMultiple = actionData[actionId]?.canAddMultiple || alreadyUsed
         if (canAddMultiple && !actionId.includes(":")) actionId += ":" + uid(5)
 
         if (e.detail.index !== undefined) index = e.detail.index
@@ -504,7 +507,9 @@
                 />
 
                 <div slot="menu">
-                    {#if ["timer_end", "timer_start", "group_start"].includes(customActivation)}
+                    {#if customActivation === "video_end" || customActivation === "video_start"}
+                        <MaterialFilePicker label="Vídeo específico (vazio = qualquer vídeo)" filter={{ name: "Vídeo", extensions: videoExtensions }} value={specificActivation} allowEmpty on:change={(e) => updateValue("specificActivation", e.detail ? `${customActivation}__${e.detail}` : "")} />
+                    {:else if ["timer_end", "timer_start", "group_start"].includes(customActivation)}
                         <MaterialDropdown label={specificActivations[customActivation]?.name} options={getSpecificActivation(customActivation)} value={specificActivation} on:change={(e) => updateValue("specificActivation", `${customActivation}__${e.detail}`)} />
                     {:else if customActivation === "midi_signal_received"}
                         <MidiValues value={clone(action.midi || actionMidi)} firstActionId={action.triggers?.[0]} on:change={(e) => updateValue("midi", e)} simple />

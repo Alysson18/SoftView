@@ -25,6 +25,8 @@ export interface Styles {
     aspectRatio?: AspectRatio
     cropping?: Cropping // pre 1.3.3
     lines?: number
+    hideVideos?: boolean // SoftView: block videos on this screen
+    hideImages?: boolean // SoftView: block images on this screen
     showAsFaded?: boolean
     lineOpacity?: number // default is 50%
     skipVirtualBreaks?: boolean // break on [_VB] chars only for templates with this option

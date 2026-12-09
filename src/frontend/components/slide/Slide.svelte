@@ -1,4 +1,8 @@
 <script lang="ts">
+    import { getMainPublicOutput } from "../output/screenGroups"
+    // bigger, consistent text in slide thumbnails (px in the 1920x1080 slide), regardless of the chosen font size
+    const THUMBNAIL_FONT_SIZE = 180
+
     import { onMount } from "svelte"
     import type { MediaStyle } from "../../../types/Main"
     import type { Item, Media, Show, Slide, SlideData } from "../../../types/Show"
@@ -15,7 +19,7 @@
     import { getContrast, hexToRgb, splitRgb } from "../helpers/color"
     import Icon from "../helpers/Icon.svelte"
     import { getMedia, getMediaCached, getMediaStyle, mediaSize } from "../helpers/media"
-    import { allOutputsHasStyleTemplate, getActiveOutputs, getFirstActiveOutput, getResolution, getSlideFilter, setTemplateStyle } from "../helpers/output"
+    import { getActiveOutputs, getFirstActiveOutput, getResolution, getSlideFilter, setTemplateStyle } from "../helpers/output"
     import { getGroupName, isSlideLocked } from "../helpers/show"
     import { _show } from "../helpers/shows"
     import Effect from "../output/effects/Effect.svelte"
@@ -163,9 +167,10 @@
     }
 
     // slide?.settings?.resolution
-    $: resolution = getResolution(null, { $outputs, $styles })
+    // SoftView: previews always follow the audience screen ("Público"), not NDI/other outputs
+    $: currentOutput = getMainPublicOutput($outputs) || getFirstActiveOutput($outputs)
+    $: resolution = getResolution(null, { $outputs, $styles }, false, currentOutput?.id || "")
 
-    $: currentOutput = getFirstActiveOutput($outputs)
     $: transparentOutput = !!currentOutput?.transparent
     $: currentStyle = $styles[currentOutput?.style || ""] || {}
     $: layers = Array.isArray(currentStyle.layers) ? currentStyle.layers : ["background"]
@@ -226,12 +231,16 @@
     $: itemsList = clone(slide.items) || []
 
     // style template preview
-    $: if ($special.styleTemplatePreview !== false) updateItemsList(slide)
+    $: if ($special.styleTemplatePreview !== false) updateItemsList(slide, currentStyle)
     else itemsList = clone(slide.items) || []
-    function updateItemsList(_updater: any = null) {
-        // WIP show scripture style preview as well
-        if (!allOutputsHasStyleTemplate(show?.reference?.type === "scripture")) return
-        itemsList = setTemplateStyle({ id: showId, index }, currentStyle, itemsList, outputId, slide?.customDynamicValues)
+    function updateItemsList(_updater: any = null, _style: any = null) {
+        // template of the audience screen style (if it has one)
+        const isScripture = show?.reference?.type === "scripture"
+        if (!currentStyle[isScripture ? "templateScripture" : "template"]) {
+            itemsList = clone(slide.items) || []
+            return
+        }
+        itemsList = setTemplateStyle({ id: showId, index }, currentStyle, clone(slide.items) || [], currentOutput?.id || outputId, slide?.customDynamicValues)
     }
 
     // $: styleTemplate = getStyleTemplate(null, currentStyle)
@@ -274,7 +283,7 @@
     $: highlightColor = $slideDeleteHighlight?.color || "#ff5454"
 </script>
 
-<div class="main" class:active class:focused style="{output?.color ? 'outline: 2px solid ' + getOutputColor(output.color) + ';' : ''}width: {viewMode === 'grid' || viewMode === 'simple' || viewMode === 'groups' || noQuickEdit ? 100 / columns : 100}%;">
+<div class="main" class:active class:focused style="width: {viewMode === 'grid' || viewMode === 'simple' || viewMode === 'groups' || noQuickEdit ? 100 / columns : 100}%;">
     <!-- group box -->
     {#if $fullColors}
         <div class="group_box" style="background-color: {color};" />
@@ -369,6 +378,7 @@
                                     }}
                                     style={viewMode !== "lyrics" || noQuickEdit}
                                     smallFontSize={viewMode === "lyrics" && !noQuickEdit}
+                                    customFontSize={viewMode !== "lyrics" || noQuickEdit ? THUMBNAIL_FONT_SIZE : null}
                                     clickRevealed={!!output?.clickRevealed}
                                     {centerPreview}
                                     preview
@@ -445,6 +455,7 @@
                         <!-- font-size: 0.8em; -->
                         <span style="color: {$fullColors ? getContrast(color || '') : 'var(--text)'};opacity: 0.85;font-size: 0.9em;">{index + 1}</span>
                         <span class="text" style={name === null || name === "." ? "opacity: 0;" : ""}>{@html name === null || name === "." ? "-" : name || "—"}</span>
+                        {#if active}<span class="liveDot" />{/if}
 
                         <!-- group is locked! -->
                         {#if isGroupLocked}
@@ -482,7 +493,7 @@
     .main {
         display: flex;
         position: relative;
-        padding: 2px;
+        padding: 5px;
         /* height: fit-content; */
     }
 
@@ -542,9 +553,9 @@
         z-index: 2;
     }
     .main.active {
-        /* outline: 3px solid var(--secondary); */
-        outline: 2px solid var(--secondary);
-        outline-offset: -1px;
+        outline: 3px solid var(--secondary);
+        outline-offset: -3px;
+        border-radius: 4px;
         /* this z-index causes the button title to show behind! */
         /* z-index: 2; */
     }
@@ -602,15 +613,26 @@
         position: relative;
         background-color: var(--primary-darkest);
         display: flex;
-        padding: 5px;
-        padding-bottom: 3px;
+        padding: 3px 6px;
+        margin-top: 2px;
+        min-height: 20px;
+        border-radius: 2px;
         font-size: 0.8em;
-        font-weight: bold;
+        font-weight: 600;
         align-items: center;
         /* opacity: 0.8; */
 
         /* border-bottom-left-radius: 4px;
         border-bottom-right-radius: 4px; */
+    }
+
+    .liveDot {
+        width: 7px;
+        min-width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: var(--secondary);
+        box-shadow: 0 0 5px var(--secondary);
     }
 
     .label .text {
@@ -685,10 +707,9 @@
 
     .label .text {
         flex-grow: 1; /* Allow text to take available space */
-        margin-inline: 15px 5px; /* Keep existing left margin if needed | Space between text and button */
-        /* width: 100%; */ /* Potentially remove or adjust this if flex-grow is used */
-        margin-inline-end: 15px; /* Keep existing right margin if needed, or adjust for button */
-        text-align: center;
+        margin-inline: 8px 5px;
+        justify-content: flex-start;
+        text-align: start;
         overflow-x: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

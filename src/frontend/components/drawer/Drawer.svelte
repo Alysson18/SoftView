@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { onDestroy } from "svelte"
+    import { onDestroy, onMount } from "svelte"
     import type { DrawerTabIds } from "../../../types/Tabs"
     import { activeDrawerTab, activeEdit, activePage, activePopup, activeProject, activeShow, activeTriggerFunction, dictionary, drawer, drawerOpenedInEdit, drawerTabsData, focusMode, labelsDisabled, mediaOptions, os, previousShow, projects, quickTextCache, scriptureSettings, selected, showsCache } from "../../stores"
-    import { DEFAULT_DRAWER_HEIGHT, DEFAULT_WIDTH, MENU_BAR_HEIGHT } from "../../utils/common"
+    import { DEFAULT_DRAWER_HEIGHT, MENU_BAR_HEIGHT } from "../../utils/common"
     import { startResizing, stopResizing } from "../../utils/cursor"
     import { translateText } from "../../utils/language"
     import { getAccess } from "../../utils/profile"
@@ -26,7 +26,7 @@
     import Info from "./info/Info.svelte"
 
     const minHeight = 40
-    const topHeight = 40
+    const topHeight = 56
     let maxHeight = window.innerHeight - topHeight - ($os.platform === "win32" ? MENU_BAR_HEIGHT - 0.3 : 0)
     $: height = $drawer.height
 
@@ -123,6 +123,11 @@
         }
         if (!e.target.closest(".top")) move = false
     }
+
+    // SoftView: the bin always starts hidden, it is opened from the top toolbar
+    onMount(() => {
+        if ($drawer.height > minHeight) drawer.set({ height: minHeight, stored: $drawer.height })
+    })
 
     onDestroy(() => {
         if (animFrame) cancelAnimationFrame(animFrame)
@@ -255,7 +260,7 @@
 <svelte:window on:mouseup={mouseup} on:mousemove={mousemove} on:keydown={keydown} />
 
 <!-- <Resizeable id="drawer" side="bottom" minWidth={50}> -->
-<section class="drawer" style="height: {height}px">
+<section class="drawer" class:closed={height <= minHeight} style="height: {height <= minHeight ? 0 : height}px">
     <div
         class="top context #drawer_top"
         on:mousedown={mousedown}
@@ -321,11 +326,14 @@
             <Navigation id={$activeDrawerTab} />
         </Resizeable>
         <Content id={$activeDrawerTab} bind:searchValue bind:firstMatch />
-        <Resizeable id="rightPanelDrawer" let:width side="right">
-            <div class="right" class:row={width > DEFAULT_WIDTH * 1.8}>
-                <Info id={$activeDrawerTab} />
-            </div>
-        </Resizeable>
+        <!-- SoftView: info panel only for the Bible (verse/slide settings) -->
+        {#if $activeDrawerTab === "scripture"}
+            <Resizeable id="rightPanelDrawer" side="right">
+                <div class="right">
+                    <Info id={$activeDrawerTab} />
+                </div>
+            </Resizeable>
+        {/if}
     </div>
 </section>
 
@@ -415,28 +423,37 @@
 
     .content {
         display: flex;
-        height: calc(100% - 40px);
+        height: calc(100% - 6px);
         justify-content: space-between;
-    }
-
-    .right {
-        display: contents;
-    }
-    .right.row :global(.scroll.split) {
-        flex-direction: row-reverse;
-    }
-    .right.row :global(.scroll.split .border) {
-        border-inline-end: 2px solid var(--primary-lighter);
-        overflow-y: auto;
-    }
-    /* scripture preview */
-    .right.row :global(.scroll.split .zoomed) {
-        flex: 1;
     }
 
     @media screen and (max-width: 750px) {
         .tabs span {
             display: none;
         }
+    }
+
+    /* SoftView: the bin is opened from the top toolbar, the tab strip is hidden */
+    section.closed {
+        overflow: hidden;
+    }
+    .top {
+        height: 6px !important;
+        min-height: 6px;
+        padding: 0 !important;
+        overflow: hidden;
+        cursor: ns-resize;
+        box-shadow: none;
+        background-color: var(--primary-darkest);
+    }
+    .top::after {
+        display: none;
+    }
+    .top > :global(*) {
+        display: none !important;
+    }
+
+    .right {
+        display: contents;
     }
 </style>

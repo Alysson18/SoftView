@@ -44,6 +44,7 @@ import { deleteShows, deleteShowsNotIndexed, getAllShows, getEmptyShows, refresh
 import { correctSpelling } from "../utils/spellcheck"
 import { executeSpotifyCommand, getSpotifyState } from "../utils/spotify"
 import checkForUpdates from "../utils/updater"
+import { startPhoneUpload, stopPhoneUpload } from "../utils/phoneUpload"
 import { sendToMain } from "./main"
 
 // no need to await Promise returns here
@@ -288,7 +289,10 @@ export const mainResponses: MainResponses = {
     [Main.AI_GET_STATUS]: (data) => aiGetModelStatus(data),
     [Main.AI_SETUP]: (data) => aiHandleLocalSetup(data),
     [Main.AI_SET_KEY]: (data) => setAiKey(data),
-    [Main.AI_LLM_COMPLETE]: (data) => completeLLM(data)
+    [Main.AI_LLM_COMPLETE]: (data) => completeLLM(data),
+    // SoftView
+    [Main.PHONE_UPLOAD_START]: (data) => startPhoneUpload(data),
+    [Main.PHONE_UPLOAD_STOP]: () => stopPhoneUpload()
 }
 
 /// ///////

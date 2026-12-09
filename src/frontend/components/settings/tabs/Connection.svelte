@@ -5,6 +5,7 @@
     import { requestMain, sendMain } from "../../../IPC/main"
     import { activePage, activePopup, activeShow, activeTriggerFunction, cloudSyncData, companion, connections, contentProviderData, disabledServers, maxConnections, notFound, obsData, outputs, popupData, ports, projectTemplates, providerConnections, saved, serverData, special } from "../../../stores"
     import { translateText } from "../../../utils/language"
+    import { obsGetScenes } from "../../../utils/obsTalk"
     import { startRemoteController, stopRemoteController } from "../../../utils/remoteController"
     import { contentProviderSync } from "../../../utils/startup"
     import { keysToID, sortByName } from "../../helpers/array"
@@ -216,6 +217,21 @@
     let obsIP = $obsData.ip || "localhost"
     let obsPort = $obsData.port || 4455
     $: if (obsIP || obsPort) obsData.update((d) => ({ ...d, ip: obsIP, port: obsPort }))
+
+    // SoftView: connection status + scene count
+    let obsSceneCount: number | null = null
+    let obsTesting = false
+    async function testOBS() {
+        if (obsTesting) return
+        obsTesting = true
+        const timeout = new Promise<string[]>((r) => setTimeout(() => r([]), 5000))
+        const scenes = await Promise.race([obsGetScenes(), timeout])
+        obsSceneCount = $obsData.connected ? scenes.length : null
+        obsTesting = false
+    }
+    onMount(() => {
+        if ($obsData.enabled && $obsData.connected) testOBS()
+    })
 </script>
 
 {#each servers as server}
@@ -414,9 +430,54 @@
     <div slot="menu">
         <MaterialTextInput label="IP" value={obsIP} defaultValue="localhost" placeholder="localhost" on:change={(e) => (obsIP = e.detail)} />
         <MaterialNumberInput label="settings.port" value={obsPort} defaultValue={4455} placeholder="4455" on:change={(e) => (obsPort = e.detail)} />
+        <MaterialTextInput label="Senha" type="password" value={$obsData.password || ""} defaultValue="" placeholder="Senha do servidor WebSocket" on:change={(e) => obsData.update((d) => ({ ...d, password: e.detail }))} />
+
+        <div class="obsStatus">
+            {#if $obsData.connected}
+                <span class="obsDot on"></span>
+                <span>Conectado ao OBS{obsSceneCount !== null ? ` · ${obsSceneCount} cena${obsSceneCount === 1 ? "" : "s"} encontrada${obsSceneCount === 1 ? "" : "s"}` : ""}</span>
+            {:else}
+                <span class="obsDot"></span>
+                <span>Desconectado</span>
+            {/if}
+            <MaterialButton style="margin-left: auto;" disabled={obsTesting} on:click={testOBS}>{obsTesting ? "Conectando…" : $obsData.connected ? "Atualizar" : "Conectar"}</MaterialButton>
+        </div>
     </div>
 </InputRow>
+
+{#if $obsData.enabled}
+    <InputRow>
+        <MaterialToggleSwitch
+            label="Trocar cena do OBS ao mudar a aparência"
+            title="Desligue no ensaio para não mexer na transmissão"
+            style="width: 100%;"
+            checked={$obsData.autoSceneOnLook !== false}
+            defaultValue={true}
+            on:change={(e) => obsData.update((a) => ({ ...a, autoSceneOnLook: e.detail }))}
+        />
+    </InputRow>
+{/if}
 
 {#if $obsData.enabled && obsWasDisabled}
     <Tip value="edit.position: guide_title.drawer > tabs.functions > OBS Studio" top={15} />
 {/if}
+
+<style>
+    .obsStatus {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        font-size: 0.9em;
+    }
+    .obsDot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #777;
+        flex-shrink: 0;
+    }
+    .obsDot.on {
+        background-color: #3ecf5a;
+    }
+</style>

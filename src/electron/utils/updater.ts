@@ -5,6 +5,8 @@ import { isProd } from ".."
 // let notification: Notification | null
 
 export default async function checkForUpdates() {
+    // SoftView: never auto-update from FreeShow releases
+    return
     if (!isProd) return
 
     try {

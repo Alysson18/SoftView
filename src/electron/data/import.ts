@@ -9,6 +9,7 @@ import WordExtractor from "word-extractor"
 import { ToMain } from "../../types/IPC/ToMain"
 import { sendToMain } from "../IPC/main"
 import { pptToShow } from "../output/ppt/pptToShow"
+import { pptToImages } from "../output/ppt/pptToImages"
 import { asyncPool, doesPathExist, getDataFolderPath, getExtension, readFileAsync, readFileBufferAsync } from "../utils/files"
 import { detectFileType } from "./bibleDetecter"
 import { filePathHashCode } from "./thumbnails"
@@ -106,6 +107,11 @@ export async function importShow(id: string, files: string[] | null, importSetti
         await importProject(files)
         return
     }
+    // SoftView: PowerPoint slides as images (exact look)
+    if (id === "powerpoint_images") {
+        await pptToImages(files)
+        return
+    }
     if (id === "freeshow_template") {
         await importTemplate(files)
         return
@@ -170,11 +176,17 @@ async function readFile(filePath: string, encoding: BufferEncoding = "utf8", id?
     let content = ""
 
     const name: string = getFileName(filePath) || ""
-    const extension: string = getExtension(filePath)
+    let extension: string = getExtension(filePath)
 
     try {
-        if (id === "propresenter" && extension === "pro") content = await decodeProto(filePath)
-        else content = await readFileAsync(filePath, encoding)
+        if (id === "propresenter" && extension === "pro") {
+            // ".pro" can be ProPresenter 7 (protobuf) or a ProPresenter 6 XML file saved with that extension
+            const buffer = await readFileBufferAsync(filePath)
+            if (isXmlBuffer(buffer)) {
+                content = buffer.toString("utf8")
+                extension = "pro6"
+            } else content = await decodeProto(filePath, buffer)
+        } else content = await readFileAsync(filePath, encoding)
     } catch (err) {
         console.error("Error reading file:", (err as Error).stack)
     }
@@ -358,6 +370,19 @@ async function decodeProto(filePath: string, fileContent: Buffer | null = null) 
 }
 
 async function checkSpecial(file: FileData) {
-    if (file.extension === "pro" && Buffer.isBuffer(file.content)) return await decodeProto("", file.content)
+    if (file.extension === "pro" && Buffer.isBuffer(file.content)) {
+        if (isXmlBuffer(file.content)) {
+            file.extension = "pro6"
+            return file.content.toString("utf8")
+        }
+        return await decodeProto("", file.content)
+    }
     return
+}
+
+// XML text (optionally with UTF-8 BOM / leading whitespace) instead of binary protobuf data
+function isXmlBuffer(buffer: Buffer) {
+    let i = buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf ? 3 : 0
+    while (i < buffer.length && [0x20, 0x09, 0x0a, 0x0d].includes(buffer[i])) i++
+    return buffer[i] === 0x3c // "<"
 }

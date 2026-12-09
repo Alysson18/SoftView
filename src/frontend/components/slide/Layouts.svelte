@@ -1,15 +1,11 @@
 <script lang="ts">
-    import { uid } from "uid"
-    import type { ClickEvent } from "../../../types/Main"
     import { changeSlidesView } from "../../show/slides"
-    import { actions, activePopup, activeProject, activeShow, alertMessage, editingProjectTemplate, labelsDisabled, projects, projectTemplates, showsCache, slidesOptions } from "../../stores"
+    import { actions, activePopup, activeProject, activeShow, alertMessage, editingProjectTemplate, projects, projectTemplates, showsCache, slidesOptions } from "../../stores"
     import { translateText } from "../../utils/language"
     import { getAccess } from "../../utils/profile"
     import { getActionIcon, runAction } from "../actions/actions"
     import Icon from "../helpers/Icon.svelte"
-    import T from "../helpers/T.svelte"
     import { keysToID, sortByName } from "../helpers/array"
-    import { duplicate } from "../helpers/clipboard"
     import { history } from "../helpers/history"
     import { _show } from "../helpers/shows"
     import { joinTime, secondsToTime } from "../helpers/time"
@@ -55,15 +51,6 @@
                     ?.flat()
                     ?.find((item) => item?.language)
         )
-    }
-
-    function addLayout(e: ClickEvent) {
-        if (!e.detail.ctrl) {
-            duplicate({ id: "layout" })
-            return
-        }
-
-        history({ id: "UPDATE", newData: { key: "layouts", subkey: uid() }, oldData: { id: showId }, location: { page: "show", id: "show_layout" } })
     }
 
     function changeName(e: any) {
@@ -188,13 +175,18 @@
 
         <MaterialZoom hidden={!open} columns={$slidesOptions.columns} on:change={(e) => slidesOptions.set({ ...$slidesOptions, columns: e.detail })} />
 
+        <MaterialButton title={$slidesOptions.mode === "list" ? "show.grid" : "show.list"} on:click={() => slidesOptions.set({ ...$slidesOptions, mode: $slidesOptions.mode === "list" ? "grid" : "list" })}>
+            <Icon size={1.3} id={$slidesOptions.mode === "list" ? "grid" : "list"} white />
+        </MaterialButton>
+
         <MaterialButton class="context #slideViews" title="show.change_view: show.{$slidesOptions.mode} [Ctrl+Shift+V]" on:click={changeSlidesView}>
             <Icon size={1.3} id={$slidesOptions.mode} white={$slidesOptions.mode === "grid"} />
         </MaterialButton>
     </FloatingInputs>
 {/if}
 
-{#if $slidesOptions.mode !== "simple"}
+<!-- SoftView: no floating "new arrangement" button (only shown for references / multiple arrangements) -->
+{#if $slidesOptions.mode !== "simple" && (reference || multipleLayouts)}
     <FloatingInputs style="max-width: {referenceType ? 90 : 70}%;" side="left" onlyOne={!reference && !multipleLayouts}>
         {#if reference}
             <Reference {showId} show={currentShow} />
@@ -217,10 +209,6 @@
                 </span>
             {/if}
 
-            <MaterialButton disabled={!layoutSlides.length || isLocked || !layoutSlides?.some((a) => a && currentShow?.slides?.[a.id]?.group && currentShow?.slides?.[a.id]?.group !== ".")} on:click={addLayout} style="white-space: nowrap;" title="show.new_arrangement" center>
-                <Icon id="add" size={1.1} white={multipleLayouts} />
-                {#if !multipleLayouts && !$labelsDisabled}<T id="show.new_arrangement" />{/if}
-            </MaterialButton>
         {/if}
     </FloatingInputs>
 {/if}

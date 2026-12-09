@@ -61,7 +61,7 @@ import {
 } from "./../../stores"
 import { clone, keysToID, sortByName } from "./array"
 import { downloadOnlineMedia, encodeFilePath, getExtension, getFileName, getMedia, getMediaStyle, getMediaType, removeExtension } from "./media"
-import { defaultLayers, getActiveOutputs, getAllActiveOutputIds, getAllNormalOutputs, getAllStageOutputs, getFirstActiveOutput, getFirstOutput, getWindowOutputId, isOutCleared, refreshOut, resolveOutputId, resolveOutputIds, setOutput, startFolderTimer } from "./output"
+import { defaultLayers, getActiveOutputs, getAllActiveOutputIds, getAllNormalOutputs, getAllStageOutputs, getFirstActiveOutput, getFirstOutput, getWindowOutputId, isOutCleared, isPptImageShow, refreshOut, resolveOutputId, resolveOutputIds, setOutput, startFolderTimer } from "./output"
 import { OutputHelper } from "./OutputHelper"
 import { getSetChars } from "./randomValue"
 import { loadShows } from "./setShow"
@@ -394,7 +394,8 @@ export function updateOut(showId: string, index: number, layout: LayoutRef[], ex
 
                 const outputStyle = get(styles)[get(outputs)[outputId]?.style || ""]
                 const mediaStyle = getMediaStyle(m.data, outputStyle)
-                mediaStyle.fit = m.data?.fit || ""
+                // SoftView: PowerPoint slides converted to images fill the whole screen unless the image has its own fit set
+                mediaStyle.fit = m.data?.fit || (isPptImageShow(showId) ? "fill" : "")
                 delete mediaStyle.fitOptions
 
                 // WIP getMediaLayerType - use what is set in show only

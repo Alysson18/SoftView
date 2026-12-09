@@ -13,6 +13,7 @@
     import { _show } from "../../helpers/shows"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
     import PreviewOutput from "./PreviewOutput.svelte"
+    import { getPreviewedOutputs, previewOutputId } from "./previewSelect"
 
     export let disableTransitions = false
 
@@ -20,6 +21,8 @@
     $: outs = sortObject(sortByName(keysToID($outputs).filter((a) => a.enabled)), "stageOutput")
     // hide from preview if omre than one output is "enabled", and no non hidden output is "active"
     $: if (outs.length > 1 && !keysToID($outputs).filter((a) => outs.find(({ id }) => a.id === id) && !a.active && !a.hideFromPreview).length) outs = outs.filter((a) => !a.hideFromPreview)
+    // only the output chosen in the preview selector is shown
+    $: shownOuts = getPreviewedOutputs(outs, $previewOutputId)
 
     let fullscreen = false
     let fullscreenId = ""
@@ -46,14 +49,9 @@
             return
         }
 
-        const clickedOutput = e.target.closest(".previewOutput")?.id
-        if (!clickedOutput) return
-
-        fullscreen = true
-        fullscreenId = clickedOutput
-
-        currentResolution()
+        // SoftView: no fullscreen preview on click
     }
+    $: if (fullscreen) currentResolution()
 
     $: if ($toggleOutputEnabled) {
         disableTransitions = true
@@ -136,7 +134,7 @@
 <!-- role="button"
 tabindex="0"
 aria-label={fullscreen ? "Exit fullscreen preview" : "Toggle fullscreen preview"} -->
-<div on:click={toggleFullscreen} class="multipleOutputs" class:multiple={outs.length > 1} class:fullscreen style={fullscreen ? "width: 100%;height: 100%;" : "width: calc(100% - 4px);"} role="none">
+<div on:click={toggleFullscreen} class="multipleOutputs" class:multiple={shownOuts.length > 1} class:fullscreen style={fullscreen ? "width: 100%;height: 100%;" : "width: calc(100% - 4px);"} role="none">
     {#if fullscreen}
         <MaterialButton class="hide" style="z-index: 2;opacity: 1;inset-inline-end: 10px;" title="actions.close" on:click={() => (fullscreen = false)}>
             <Icon id="close" size={1.2} white />
@@ -151,15 +149,15 @@ aria-label={fullscreen ? "Exit fullscreen preview" : "Toggle fullscreen preview"
         </span>
     {/if}
 
-    {#each outs as output (output.id)}
+    {#each shownOuts as output (output.id)}
         {@const style = $styles[output.style || ""] || {}}
         {@const layers = Array.isArray(style.layers) ? style.layers : clone(defaultLayers)}
         {@const styleTemplate = isScriptureOutput ? style.templateScripture : style.template}
         {@const isMuted = $audioChannelsData[`channel_${output.id}`]?.isMuted}
         {@const isNetworkOutput = output.ndi || output.webrtc || output.rtmp}
 
-        <div id={output.id} class="outputPreview output_button context #output_preview" class:drop-target={!fullscreen && dragOverOutputId === output.id} on:dragover={(e) => handleDragOver(e, output.id)} on:dragleave={(e) => handleDragLeave(e, output.id)} on:drop={(e) => handleDrop(e, output.id)} style={fullscreen ? (fullscreenId === output.id ? "display: contents;" : "opacity: 0;position: absolute;") : outs.length > 1 ? `border: 2px solid ${output?.color};width: 50%;` : "display: contents;"}>
-            <PreviewOutput outputId={output.id} {disableTransitions} disabled={outs.length > 1 && !fullscreen && !output?.active} {fullscreen} />
+        <div id={output.id} class="outputPreview output_button context #output_preview" class:drop-target={!fullscreen && dragOverOutputId === output.id} on:dragover={(e) => handleDragOver(e, output.id)} on:dragleave={(e) => handleDragLeave(e, output.id)} on:drop={(e) => handleDrop(e, output.id)} style={fullscreen ? (fullscreenId === output.id ? "display: contents;" : "opacity: 0;position: absolute;") : shownOuts.length > 1 ? `border: 2px solid ${output?.color};width: 50%;` : "display: contents;"}>
+            <PreviewOutput outputId={output.id} {disableTransitions} disabled={shownOuts.length > 1 && !fullscreen && !output?.active} {fullscreen} />
 
             <!-- BADGES (LIVE / REC) -->
             {#if !fullscreen}
@@ -198,7 +196,8 @@ aria-label={fullscreen ? "Exit fullscreen preview" : "Toggle fullscreen preview"
 
             <!-- icons -->
             {#if !fullscreen && (layers.length < 3 || styleTemplate || isMuted)}
-                <div class="icons">
+                <!-- SoftView: status icons hidden (layers/theme are set per screen in Telas > Aparência) -->
+                <div class="icons" style="display: none;">
                     <!-- active layers -->
                     {#if !layers.includes("background")}
                         <div class="icon" data-title={translateText("<b>output.disabled_layers:</b> preview.background")}>

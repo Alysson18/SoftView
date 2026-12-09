@@ -57,6 +57,9 @@ function importFile({ content, name, extension }: ImportFile, categoryId: string
         return null
     }
 
+    // ProPresenter 6 XML saved with the ".pro" extension
+    if (extension === "pro" && typeof content === "string" && content.replace(/^﻿/, "").trimStart().startsWith("<")) extension = "pro6"
+
     const song = parseSong(content, extension)
     if (!song) return null
 
@@ -416,12 +419,15 @@ function arrangeLayouts(arrangements: any[], sequences: Record<string, string>):
 
 function splitTextToLines(text: string): Line[] {
     if (typeof text !== "string") return []
+    // every line break becomes its own line (RTF text is joined with single "\n")
     return text
-        .replaceAll("\n\n", "<br>")
-        .split("<br>")
+        .replaceAll("\r", "")
+        .split(/\n+|<br\s*\/?>/)
+        .map((lineText) => lineText.trim())
+        .filter(Boolean)
         .map((lineText) => ({
             align: "",
-            text: [{ style: "", value: lineText.trim() }]
+            text: [{ style: "", value: lineText }]
         }))
 }
 
@@ -861,6 +867,7 @@ function getGroups(cueGroups: any): Record<string, any> {
 
     const newGroups: Record<string, any> = {}
     cueGroups.forEach(({ group, cueIdentifiers }: any) => {
+        if (!group?.uuid?.string) return
         newGroups[group.uuid.string] = {
             name: group.name,
             color: getColorValue(group.color),
@@ -876,16 +883,16 @@ function getSlides(cues: any): Record<string, any> {
     if (!Array.isArray(cues)) return slides
 
     cues.forEach((slide: any) => {
+        if (!slide?.uuid?.string) return
         const baseSlide = slide.actions?.find((a: any) => a.slide?.presentation)?.slide?.presentation?.baseSlide || {}
-        if (!baseSlide) return
 
         slides[slide.uuid.string] = {
             name: slide.name,
-            disabled: !slide.isEnabled,
-            media: slide.actions?.find((a: any) => a.media?.element)?.media?.element?.url?.absoluteString,
+            disabled: slide.isEnabled === false,
+            media: fileUrlToPath(slide.actions?.find((a: any) => a.media?.element)?.media?.element?.url?.absoluteString),
             backgroundColor: getColorValue(baseSlide.backgroundColor),
             size: baseSlide.size,
-            items: baseSlide.elements?.map(getItem) || []
+            items: (baseSlide.elements || []).map(getItem).filter((item: any) => item.text)
         }
     })
 
@@ -894,9 +901,18 @@ function getSlides(cues: any): Record<string, any> {
 
 function getItem(item: any) {
     return {
-        bounds: item.element.bounds,
-        text: decodeRTF(item.element.text?.rtfData)
+        bounds: item?.element?.bounds,
+        text: decodeRTF(item?.element?.text?.rtfData)
     }
+}
+
+// Pro7 stores media as file URLs ("file:///C:/Videos/a.mp4")
+function fileUrlToPath(url: string | undefined) {
+    if (!url) return undefined
+    if (!url.startsWith("file://")) return url
+    let path = decodeURIComponent(url.replace(/^file:\/\//, ""))
+    if (/^\/[A-Za-z]:/.test(path)) path = path.slice(1) // Windows drive
+    return path
 }
 
 function decodeRTF(text: string): string {
@@ -907,12 +923,9 @@ function decodeRTF(text: string): string {
 function getColorValue(color: { red: number; green: number; blue: number; alpha: number }): string {
     if (!color) return ""
 
-    const rgba = {
-        red: color.red || 255,
-        green: color.green || 255,
-        blue: color.blue || 255,
-        alpha: color.alpha || 1
-    }
+    // Pro7 color components are 0-1 (missing component = 0)
+    const channel = (value: number | undefined) => Math.round(Math.min(1, Math.max(0, Number(value) || 0)) * 255)
+    const alpha = color.alpha === undefined ? 1 : Math.min(1, Math.max(0, Number(color.alpha)))
 
-    return `rgb(${rgba.red.toFixed(2)} ${rgba.green.toFixed(2)} ${rgba.blue.toFixed(2)} / ${rgba.alpha.toFixed(1)})`
+    return `rgb(${channel(color.red)} ${channel(color.green)} ${channel(color.blue)} / ${alpha.toFixed(2)})`
 }

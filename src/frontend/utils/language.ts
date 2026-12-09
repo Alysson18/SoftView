@@ -16,6 +16,7 @@ import { send } from "./request"
 // https://lokalise.com/blog/svelte-i18n/
 
 const defaultPath = "./lang/en.json"
+const defaultLocale = "pt_BR"
 
 // WIP right to left
 // const dir = derived(language, ($locale) => ($locale === "ar" ? "rtl" : "ltr"))
@@ -25,13 +26,11 @@ function setLanguage(locale = "", init = false) {
     if (!locale) {
         // locale = getLocaleFromHostname(/^(.*?)\./) || getLocaleFromPathname(/^\/(.*?)\//) || getLocaleFromNavigator() || getLocaleFromHash('lang') || 'en';
         // locale = window.navigator.userLanguage || window.navigator.language || 'en';
-        locale = window.navigator.language
-        Object.keys(replace).forEach((key) => {
-            if (replace[key].includes(locale)) locale = key
-        })
+        // always default to Brazilian Portuguese instead of the system language
+        locale = defaultLocale
     }
 
-    if (!replace[locale]) locale = "en"
+    if (!replace[locale]) locale = defaultLocale
     language.set(locale)
 
     const rtlLanguages = ["ar", "fa", "he", "ur"]

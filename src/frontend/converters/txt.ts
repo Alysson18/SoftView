@@ -53,6 +53,16 @@ export function convertText({ name = "", origin = "", category = null, text, noF
     // in "Text edit" spaces can be used to create empty "child" slides
     text = text.replaceAll("\r", "").replaceAll("\n \n", "\n\n")
 
+    // custom slide delimiter (SoftView "Formato dos slides"), e.g. "/" or "//": each part becomes its own slide
+    const slideDelimiter = (get(special).slideDelimiter || "").trim()
+    if (slideDelimiter && !noFormatting && text.includes(slideDelimiter)) {
+        text = text
+            .split(slideDelimiter)
+            .map((part: string) => part.trim())
+            .filter(Boolean)
+            .join("\n\n")
+    }
+
     // extract any trailing URL
     let source = ""
     const urlMatch = text.match(/\n\s*(https?:\/\/\S+)\s*$/i)

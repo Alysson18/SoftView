@@ -3,6 +3,7 @@ import { formatToFileName } from "../components/helpers/show"
 import { activePopup, alertMessage, drawerTabsData, scriptures, scripturesCache } from "../stores"
 import { translateText } from "../utils/language"
 import { convertBebliaBible } from "./bebliaBible"
+import { parseJsonBible } from "./jsonBible"
 import { convertOpenSongBible } from "./opensong"
 import { convertOSISBible } from "./osisBible"
 import { convertZefaniaBible } from "./zefaniaBible"
@@ -26,9 +27,20 @@ export function importBibles(data: any[]) {
 
         data.forEach((file) => {
             let type = file.type
-            if (type === "fsb" || !type) type = "freeshow"
+            if (type === "fsb" || type === "json" || !type) type = "freeshow"
 
-            if (bibleTypes[type]) {
+            // JSON that could not be read is reported as an error instead of a silent "success"
+            if (type === "freeshow" && !importFSB([file])) {
+                const id = file.name || "JSON"
+                if (!unsupported[id]) unsupported[id] = 0
+                unsupported[id]++
+                return
+            }
+
+            if (type === "freeshow") {
+                if (!success.FreeShow) success.FreeShow = 0
+                success.FreeShow++
+            } else if (bibleTypes[type]) {
                 const name = bibleTypes[type].name
                 if (!success[name]) success[name] = 0
                 success[name]++
@@ -65,19 +77,16 @@ export function importBibles(data: any[]) {
     }, 200)
 }
 
+// FreeShow .fsb and other common JSON Bible formats (see jsonBible.ts)
 export function importFSB(data: any[]) {
+    let imported = 0
     data.forEach(({ content, name }) => {
-        let bible: any = null
-        try {
-            bible = JSON.parse(content)
-        } catch (err) {
-            console.error(err)
-        }
+        const parsed = parseJsonBible(content || "", name || "")
+        if (!parsed) return
 
-        if (!bible) return
-
-        const id: string = bible[0] || uid()
-        bible = bible[1] || bible
+        const id: string = parsed.id || uid()
+        const bible = parsed.bible
+        imported++
 
         scripturesCache.update((a) => {
             a[id] = bible
@@ -93,6 +102,8 @@ export function importFSB(data: any[]) {
 
         setActiveScripture(id)
     })
+
+    return imported > 0
 }
 
 export function setActiveScripture(tabId: string) {

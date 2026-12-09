@@ -1,9 +1,11 @@
 <script lang="ts">
+    import { softModal } from "../../main/softModal"
     import { uid } from "uid"
     import type { ContentProviderId } from "../../../../electron/contentProviders/base/types"
     import { Main } from "../../../../types/IPC/Main"
     import type { ClickEvent, FileFolder } from "../../../../types/Main"
-    import { requestMain } from "../../../IPC/main"
+    import { requestMain, sendMain } from "../../../IPC/main"
+    import { translateText } from "../../../utils/language"
     import { addProjectItem } from "../../../converters/project"
     import { activeDrawerTab, activeEdit, activeFocus, activeMediaTagFilter, activePopup, activeShow, audioFolders, cloudSyncData, drawerTabsData, focusMode, labelsDisabled, media, mediaFolders, mediaOptions, openedMediaFolders, outLocked, outputs, popupData, providerConnections, selectAllMedia, selected, sorted, special, styles } from "../../../stores"
     import Icon from "../../helpers/Icon.svelte"
@@ -563,6 +565,20 @@
     </div>
 {/if}
 
+<!-- HEADER -->
+
+{#if !isProviderSection && active !== "online" && active !== "inputs"}
+    <div class="binHeader">
+        <b>{translateText(folderName)}</b>
+        <span class="hint">— clique para colocar como fundo (a letra fica por cima)</span>
+        <span style="flex: 1;"></span>
+        {#if rootPath}
+            <button title="Abre a pasta para adicionar arquivos" on:click={() => sendMain(Main.SYSTEM_OPEN, path || rootPath)}>+ Importar</button>
+            <button title="Receber fotos e vídeos do celular pelo Wi-Fi" on:click={() => softModal.set("phone")}>📱 Do celular</button>
+        {/if}
+    </div>
+{/if}
+
 <!-- MAIN -->
 
 <div class="scroll" style="flex: 1;overflow-y: auto;" bind:this={scrollElem}>
@@ -739,6 +755,40 @@
 {/if}
 
 <style>
+    .binHeader {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        padding: 0 10px;
+        border-bottom: 1px solid #2c2c2c;
+        font-size: 0.85em;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    .binHeader b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .binHeader .hint {
+        opacity: 0.55;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .binHeader button {
+        background-color: var(--primary-lighter);
+        border: 1px solid #444;
+        border-radius: 4px;
+        color: var(--text);
+        padding: 3px 10px;
+        font-family: inherit;
+        font-size: 0.95em;
+        cursor: pointer;
+    }
+    .binHeader button:hover {
+        background-color: #3d3d3d;
+    }
+
     .tabs {
         display: flex;
         position: relative;

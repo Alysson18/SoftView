@@ -24,6 +24,7 @@
     import SceneMedia from "./layers/SceneMedia.svelte"
     import SlideContent from "./layers/SlideContent.svelte"
     import Window from "./Window.svelte"
+    import { getExtension, getMediaType } from "../helpers/media"
 
     export let outputId = ""
     export let style = ""
@@ -322,6 +323,15 @@
     $: styleBackgroundData = { path: styleBackground, ...($media[styleBackground] || {}), loop: true }
     $: templateBackgroundData = { path: templateBackground, loop: true, ...($media[templateBackground] || {}) }
     $: backgroundData = templateBackground ? templateBackgroundData : background
+    // SoftView: per screen media filter (e.g. no videos/images on the NDI output)
+    $: backgroundBlocked = isMediaBlocked(backgroundData, currentStyle)
+    function isMediaBlocked(data: any, style: any) {
+        if (!data) return false
+        const type = data.type || getMediaType(getExtension(data.path || data.id || ""))
+        if (type === "video" || type === "player") return !!style?.hideVideos
+        if (type === "image") return !!style?.hideImages
+        return false
+    }
 
     // remove slide transition when replaced by "foreground" media (drawn below slide)
     const noTransition: Transition = { type: "none", duration: 0, easing: "" }
@@ -373,7 +383,7 @@
     {/if}
 
     <!-- background -->
-    {#if (backgroundData?.ignoreLayer ? layers.includes("slide") : layers.includes("background")) && !sceneHideLayers && backgroundData}
+    {#if (backgroundData?.ignoreLayer ? layers.includes("slide") : layers.includes("background")) && !sceneHideLayers && backgroundData && !backgroundBlocked}
         <Background data={backgroundData} {outputId} transition={transitions.media} {currentStyle} {slideFilter} {ratio} animationStyle={animationData.style?.background || ""} {mirror} />
     {/if}
 

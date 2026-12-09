@@ -1,6 +1,6 @@
-appId: app.freeshow
-productName: FreeShow
-artifactName: FreeShow-${version}-${arch}.${ext}
+appId: app.softview
+productName: SoftView
+artifactName: SoftView-${version}-${arch}.${ext}
 
 # WIDEVINE
 # Use castlabs electron builds to get widevine support
@@ -38,11 +38,24 @@ win:
         - "**/node_modules/libspotifyctl/**/*"
         - "**/node_modules/openmediatransport/**"
         - "**/node_modules/sherpa-onnx-*/**"
-    azureSignOptions:
-        publisherName: Live Church Solutions
-        endpoint: https://wus2.codesigning.azure.net/
-        certificateProfileName: FreeShow
-        codeSigningAccountName: FreeShow
+    # SoftView: FreeShow's code signing account removed (unsigned build)
+    # azureSignOptions:
+    #     publisherName: Live Church Solutions
+    #     endpoint: https://wus2.codesigning.azure.net/
+    #     certificateProfileName: FreeShow
+    #     codeSigningAccountName: FreeShow
+
+# SoftView installer (assisted, in Portuguese)
+nsis:
+    oneClick: false
+    allowToChangeInstallationDirectory: true
+    createDesktopShortcut: true
+    createStartMenuShortcut: true
+    shortcutName: SoftView
+    uninstallDisplayName: SoftView
+    installerLanguages:
+        - pt_BR
+    language: "1046"
 
 # linux
 

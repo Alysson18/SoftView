@@ -56,7 +56,7 @@ export const defaultSettings: { [key in SaveListSettings]: any } = {
     customFonts: [],
     labelsDisabled: false,
     groupNumbers: true,
-    fullColors: false,
+    fullColors: true,
     formatNewShow: false,
     lockedOverlays: {},
     activeScenes: {},
@@ -137,7 +137,7 @@ export const defaultSyncedSettings: { [key in SaveListSyncedSettings]: any } = {
     },
     scriptureSettings: {
         template: "scripture",
-        versesPerSlide: 3,
+        versesPerSlide: 1,
         verseNumbers: true,
         showVersion: false,
         showVerse: true,

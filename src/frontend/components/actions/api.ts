@@ -19,12 +19,14 @@ import { startMetronome } from "../drawer/audio/metronome"
 import { getInteraction, startInteraction, stopInteraction } from "../drawer/pages/interactions"
 import { pauseAllTimers } from "../drawer/timers/timers"
 import { getSlideThumbnail, getThumbnail } from "../helpers/media"
+import { startMedia, type API_media } from "./mediaAction"
+import { applyLookByIdOrName } from "../output/looks"
 import { changeStageOutputLayout, startCamera, startRtmpStreaming, startScene, startScreen, startStreaming, stopRtmpStreaming, stopStreaming, toggleOutputs } from "../helpers/output"
 import { OutputHelper } from "../helpers/OutputHelper"
 import { changeOutputStyle, playSlideTimers, randomSlide, replaceDynamicValues, selectProjectShow, sendMidi, startShowSync } from "../helpers/showActions"
 import { startTimerById, startTimerByName, stopTimers } from "../helpers/timerTick"
 import { clearAll, clearBackground, clearDrawing, clearOverlay, clearOverlays, clearScene, clearSlide, clearTimers, restoreOutput } from "../output/clear"
-import { fadePause, skipNext, skipPrev, spotifyPause, spotifyPlay } from "../output/preview/SpotifyManager"
+import { fadePause, fadeResume, skipNext, skipPrev, spotifyPause, spotifyPlay } from "../output/preview/SpotifyManager"
 import { formatText } from "../show/formatTextEditor"
 import { getPlainEditorText } from "../show/getTextEditor"
 import { pauseTimeline, setTimelineTime, startTimeline, stopTimeline } from "../timeline/TimelinePlayback"
@@ -260,6 +262,8 @@ export const API_ACTIONS = {
 
     // MEDIA (Backgrounds)
     start_camera: (data: API_camera) => startCamera(data),
+    start_media: (data: API_media) => startMedia(data),
+    start_look: (data: { id?: string; name?: string }) => applyLookByIdOrName(data?.id || data?.name || ""),
     start_screen: (data: API_screen) => startScreen(data),
     play_media: (data: API_media) => playMedia(data),
     toggle_playing_media: () => togglePlayingMedia(null, false, true),
@@ -369,7 +373,8 @@ export const API_ACTIONS = {
     // Spotify
     spotify_play: () => spotifyPlay(),
     spotify_pause: () => spotifyPause(),
-    spotify_fade_out: () => fadePause(),
+    spotify_fade_out: (data: { seconds?: number }) => fadePause(Number(data?.seconds) || 3),
+    spotify_fade_in: (data: { seconds?: number; always?: boolean }) => fadeResume(Number(data?.seconds) || 3, !data?.always),
     spotify_next: () => skipNext(),
     spotify_previous: () => skipPrev(),
 

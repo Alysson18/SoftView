@@ -13,6 +13,8 @@
 
     export let autoChange: any
     export let activeClear: any
+    // SoftView: column at the right of the preview (like ProPresenter)
+    export let vertical = false
 
     $: audioCleared = !Object.keys($playingAudio).length && !$playingMetronome
     $: audioClearedWithoutMics = !Object.values($playingAudio).filter((a) => !a.isMic).length && !$playingMetronome
@@ -111,7 +113,7 @@
     }
 </script>
 
-<div class="clear" data-title={translateText("guide_description.output_clear", $dictionary)}>
+<div class="clear" class:vertical data-title={translateText("guide_description.output_clear", $dictionary)}>
     {#if !sceneCleared}
         <span class="group" style="border-bottom: 1px solid var(--primary-darker);">
             <div class="combinedButton">
@@ -127,13 +129,13 @@
         {#if allCleared && $outputCache && $outputCache?.slide?.type !== "ppt"}
             <MaterialButton style="padding: 0.42em 0.8em;" class="clearAll" disabled={$outLocked || !enableRestore} title="preview.restore_output" on:click={restoreOutput}>
                 <Icon id="reset" size={1.2} white />
-                {#if !$labelsDisabled}<T id="preview.restore_output" />{/if}
+                {#if !$labelsDisabled && !vertical}<T id="preview.restore_output" />{/if}
             </MaterialButton>
         {:else}
-            <MaterialButton style="padding: 0.42em 0.8em;" class="clearAll" disabled={$outLocked || allCleared} title="clear.all [esc]" on:click={() => clearAll(true)} red>
+            <MaterialButton style="padding: 0.42em 0.8em;" class="clearAll" disabled={$outLocked || allCleared} title={vertical ? "Limpar tudo [esc]" : "clear.all [esc]"} on:click={() => clearAll(true)} red>
                 {#if $isTimelinePlaying}<span class="faded" data-title={translateText("popup.timeline")}><Icon id="timeline" white /></span>{/if}
                 <Icon id="clear" size={1.2} white />
-                {#if !$labelsDisabled}<T id="clear.all" />{/if}
+                {#if !$labelsDisabled && !vertical}<span>Limpar</span>{/if}
             </MaterialButton>
         {/if}
     </span>
@@ -197,7 +199,7 @@
             {/if}
         </div>
 
-        {#if outputContent?.type !== "pdf"}
+        {#if outputContent?.type !== "pdf" && !vertical}
             <div class="combinedButton">
                 <MaterialButton style="padding: 0.3em 0.6em;{isTimer ? 'opacity: 0.9;' : ''}" disabled={$outLocked || (slideTimerCleared && activeClear !== "nextTimer")} title="{isTimer ? 'actions.stop_timers' : `clear.${Object.keys($overlayTimers).length ? 'timer' : 'nextTimer'}`}{presentationControllersKeysDisabled() ? ' [F5]' : ''}" on:click={() => (isTimer ? activeTimers.set([]) : clear("nextTimer"))} red>
                     <Icon id={isTimer ? "timer" : "clock"} size={1.2} white />
@@ -259,5 +261,120 @@
     }
     .combinedButton :global(button:last-child) {
         padding: 5px !important;
+    }
+
+    /* SoftView: one row "Limpar" + layer buttons (orange = layer on air) */
+    .clear {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 3px;
+        padding: 8px 10px 4px;
+    }
+    .clear > span {
+        border: none !important;
+    }
+    .clear > span:not(.group) {
+        flex-shrink: 0;
+    }
+    .clear :global(button.clearAll) {
+        width: auto;
+        height: 28px;
+        min-height: 28px;
+        padding: 0 8px !important;
+        gap: 4px;
+        border-radius: 4px !important;
+        background-color: #2e2e2e !important;
+        border: 1px solid #444 !important;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+    .clear :global(button.clearAll:not(:disabled):hover) {
+        background-color: #4a2020 !important;
+        border-color: #7a3030 !important;
+        color: #ff8a80 !important;
+    }
+    .clear .group {
+        flex: 1;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        gap: 3px;
+    }
+    .clear .combinedButton {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .combinedButton :global(button:first-child) {
+        width: 100%;
+        min-width: 0;
+        padding: 0 !important;
+        height: 28px;
+        min-height: 28px;
+        border-radius: 4px !important;
+        border: 1px solid #2e2e2e !important;
+        background-color: var(--primary-darker) !important;
+    }
+    .combinedButton :global(button:first-child:not(:disabled)) {
+        background-color: var(--secondary) !important;
+        border-color: var(--secondary) !important;
+        color: var(--secondary-text) !important;
+    }
+    .combinedButton :global(button:last-child:not(:first-child)) {
+        min-height: 6px !important;
+        height: 8px;
+        padding: 0 !important;
+        border-radius: 0 0 4px 4px !important;
+    }
+
+    /* vertical column next to the preview */
+    .clear.vertical {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        width: 42px;
+        padding: 0 0 0 6px;
+    }
+    .clear.vertical .group {
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+    }
+    .clear.vertical .combinedButton {
+        flex: 0 0 auto;
+        flex-direction: row;
+    }
+    .clear.vertical .combinedButton :global(button:first-child) {
+        flex: 1;
+        width: auto;
+        height: 34px;
+        min-height: 34px;
+    }
+    .clear.vertical .combinedButton :global(button:last-child:not(:first-child)) {
+        width: 9px;
+        min-width: 9px;
+        height: 44px;
+        min-height: 44px !important;
+        border-radius: 0 4px 4px 0 !important;
+    }
+    .clear.vertical .combinedButton :global(button:first-child:not(:last-child)) {
+        border-radius: 4px 0 0 4px !important;
+    }
+    .clear.vertical :global(button.clearAll) {
+        width: 100%;
+        height: 34px;
+        min-height: 34px;
+        padding: 0 !important;
+        justify-content: center;
+    }
+    .clear.vertical .combinedButton :global(button:last-child:not(:first-child)) {
+        display: none;
+    }
+    .clear.vertical .combinedButton :global(button:first-child) {
+        border-radius: 4px !important;
+    }
+    .clear.vertical :global(button.clearAll:not(:disabled)) {
+        background-color: #8b1e1e !important;
+        border-color: #b02a2a !important;
+        color: #fff !important;
     }
 </style>

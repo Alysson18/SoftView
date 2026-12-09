@@ -7,6 +7,7 @@
     import { keysToID, sortByName, sortObject } from "../../helpers/array"
     import Icon from "../../helpers/Icon.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
+    import { previewOutputId } from "./previewSelect"
 
     // onMount(() => {
     //     currentOutputId = getActiveOutputs({}, true, true)[0]
@@ -58,36 +59,50 @@
 </script>
 
 {#if outs.length > 1}
-    <div class="outputTitles">
-        {#each outs as output (output.id)}
-            <MaterialButton id={output.id} title={output.stageOutput ? "" : "actions.toggle_output_lock"} active={output.active} style="width: 50%;font-weight: normal;border-radius: 0;padding: 0.2em 0.8em;{output.active ? 'border-bottom: 2px solid ' + output.color + ' !important;' : ''}" class="output_button context #output_active_button" on:click={(e) => toggleOutput(e, output.id)}>
-                <div class="indicator" class:locked={!output.active} class:invisible={output.invisible} class:ndi={$ndiData[output?.id || ""]?.connections > 0} class:active={$outputState.find((a) => a.id === output.id)?.active === true} data-title={translateText(getOutputStateTitle(output, { $outputState, $ndiData }), $dictionary)}></div>
-                {#if output.stageOutput}<Icon id="stage" size={0.8} white />{/if}
-                <!-- {#if !allSameState && $outputState.find((a) => a.id === output.id)?.active}<Icon id="check" />{/if} -->
-
-                <p style={output.active ? "" : "text-decoration: line-through;"}>{output.name}</p>
+    {@const selected = outs.find((a) => a.id === $previewOutputId) || outs[0]}
+    <div class="outputSelect">
+        <div class="indicator" class:locked={!selected.active} class:invisible={selected.invisible} class:ndi={$ndiData[selected?.id || ""]?.connections > 0} class:active={$outputState.find((a) => a.id === selected.id)?.active === true} data-title={translateText(getOutputStateTitle(selected, { $outputState, $ndiData }), $dictionary)}></div>
+        <select value={selected.id} on:change={(e) => previewOutputId.set(e.currentTarget.value)}>
+            {#each outs as output (output.id)}
+                <option value={output.id}>{output.name}{output.stageOutput ? " (palco)" : ""}{output.active ? "" : " – travada"}</option>
+            {/each}
+        </select>
+        {#if !selected.stageOutput}
+            <MaterialButton title="actions.toggle_output_lock" style="padding: 0.2em 0.5em;min-height: 26px;" on:click={(e) => toggleOutput(e, selected.id)}>
+                <Icon id={selected.active ? "unlocked" : "locked"} size={0.9} white />
             </MaterialButton>
-        {/each}
+        {/if}
     </div>
 {/if}
 
 <style>
-    .outputTitles {
+    .outputSelect {
         display: flex;
-        flex-wrap: wrap;
-        /* overflow-x: auto; */
-
-        background-color: var(--primary-darker);
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+    }
+    .outputSelect select {
+        flex: 1;
+        min-width: 0;
+        background-color: var(--primary-darkest);
+        color: var(--text);
+        border: 1px solid #3a3a3a;
+        border-radius: 4px;
+        padding: 3px 6px;
+        font-family: inherit;
+        font-size: 0.85em;
+        outline: none;
+    }
+    .outputSelect select:focus {
+        border-color: var(--secondary);
+    }
+    .outputSelect .indicator {
+        position: static !important;
+        transform: none !important;
+        flex-shrink: 0;
     }
 
-    .outputTitles :global(button) {
-        cursor: pointer;
-        border-bottom: 2px solid var(--primary-lighter) !important;
-        white-space: nowrap;
-    }
-    .outputTitles :global(button.active:hover) {
-        filter: brightness(0.8);
-    }
 
     .indicator {
         padding: 0;

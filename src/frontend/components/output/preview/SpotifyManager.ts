@@ -173,7 +173,10 @@ export async function seekTo(pos: number) {
     setTimeout(fetchState, 300)
 }
 
-export async function fadePause() {
+// volume before the last fade out (used to resume with a fade in)
+let fadedVolume: number | null = null
+
+export async function fadePause(seconds?: number) {
     if (get(spotifyIsFading)) return
     spotifyIsFading.set(true)
 
@@ -185,7 +188,7 @@ export async function fadePause() {
     }
 
     const duration_s = get(special).audio_fade_duration ?? 1.5
-    const duration = Math.max(duration_s, 3) * 1000 // fade out time in ms (minimum 3 seconds)
+    const duration = seconds ? Math.max(seconds, 0.5) * 1000 : Math.max(duration_s, 3) * 1000 // fade out time in ms (minimum 3 seconds)
     const stepMs = 50 // time between volume changes
     const steps = duration / stepMs
     for (let i = 1; i <= steps; i++) {
@@ -196,5 +199,36 @@ export async function fadePause() {
     await runCmd("pause")
     await wait(500)
     await runCmd("setVolume", startVol)
+    fadedVolume = startVol
+    spotifyIsFading.set(false)
+}
+
+// SoftView: resume Spotify with the volume going up (e.g. after a video ends)
+export async function fadeResume(seconds = 3, onlyIfFaded = true) {
+    if (get(spotifyIsFading)) return
+    if (onlyIfFaded && fadedVolume === null) return
+
+    const fresh = await requestMain(Main.SPOTIFY_GET_STATE)
+    if (!fresh || fresh.isPlaying) {
+        fadedVolume = null
+        return
+    }
+
+    const targetVol = fadedVolume ?? fresh.volume ?? 1
+    fadedVolume = null
+    spotifyIsFading.set(true)
+
+    await runCmd("setVolume", 0)
+    spotifyState.update((s) => (s ? ((lock = Date.now() + 2000), { ...s, isPlaying: true }) : s))
+    await runCmd("playpause")
+
+    const stepMs = 50
+    const steps = (Math.max(seconds, 0.5) * 1000) / stepMs
+    for (let i = 1; i <= steps; i++) {
+        await runCmd("setVolume", Math.min(targetVol, (targetVol / steps) * i))
+        await wait(stepMs)
+    }
+
+    await runCmd("setVolume", targetVol)
     spotifyIsFading.set(false)
 }

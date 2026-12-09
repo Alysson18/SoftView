@@ -2,7 +2,7 @@
     import { fade } from "svelte/transition"
     import { Main } from "../../../types/IPC/Main"
     import { sendMain } from "../../IPC/main"
-    import { activePopup, autoOpenedTimeline, openToolsTab, outputs, showNotesActive, shows, showsCache, special, styles, templates } from "../../stores"
+    import { activeEdit, activePage, activePopup, autoOpenedTimeline, editMode, openToolsTab, outputs, showNotesActive, shows, showsCache, slidesOptions, special, styles, templates } from "../../stores"
     import { translateText } from "../../utils/language"
     import Icon from "../helpers/Icon.svelte"
     import { allOutputsHasStyleTemplate, getFirstActiveOutput } from "../helpers/output"
@@ -12,6 +12,18 @@
 
     export let showId: string
     export let hideOptions = false
+
+    // ZOOM (columns: 2 = big, 10 = small)
+    $: zoomValue = 12 - ($slidesOptions.columns || 4)
+    function setZoom(e: any) {
+        slidesOptions.set({ ...$slidesOptions, columns: 12 - Number(e.target.value) })
+    }
+
+    function openReflow() {
+        activeEdit.set({ slide: 0, items: [], showId })
+        editMode.set("text_edit")
+        activePage.set("edit")
+    }
 
     $: currentShow = $showsCache[showId]
     $: layouts = currentShow?.layouts
@@ -102,6 +114,13 @@
     </div>
 
     <div class="right">
+        <span class="mu">Zoom</span>
+        <input class="zoom" type="range" min="2" max="10" step="1" value={zoomValue} on:input={setZoom} />
+
+        {#if !currentShow?.locked && !currentShow?.reference}
+            <button class="reflowBtn" on:click={openReflow}>Editar letra</button>
+        {/if}
+
         <!-- template icon -->
         {#if enableStylePreview}
             <MaterialButton style="width: 32px;height: 100%;padding: 0.3em 0.5em;" title="formats.template: <b>{$templates[outputStyleTemplate]?.name || ''}</b>" on:click={() => activePopup.set("template_info")}>
@@ -172,6 +191,7 @@
     </div>
 </div>
 
+
 <style>
     /* header */
 
@@ -181,36 +201,58 @@
         left: 0;
         width: 100%;
 
-        padding: 0.2em;
-        padding-left: 0.8em;
+        padding: 0 0.4em 0 0.9em;
         font-weight: 600;
 
-        height: 30px;
+        height: 36px;
+        border-bottom: 1px solid var(--primary-darkest);
 
         display: flex;
         align-items: center;
 
         backdrop-filter: blur(10px);
 
-        border-bottom-left-radius: 10px;
-        border-bottom-right-radius: 10px;
-
-        background-color: rgb(0 0 10 / 0.3);
+        background-color: var(--primary);
 
         z-index: 200;
         transition: box-shadow 0.2s ease;
     }
     .header.shadow {
-        background-color: rgb(0 0 10 / 0.12);
-        box-shadow: 0 2px 4px rgb(0 0 10 / 0.3);
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
     }
 
     .header .right {
         height: 100%;
 
         display: flex;
+        align-items: center;
+        gap: 8px;
         flex-shrink: 0;
         margin-left: auto;
+    }
+
+    .header .mu {
+        font-size: 0.8em;
+        font-weight: 400;
+        opacity: 0.6;
+    }
+    .zoom {
+        width: 90px;
+        accent-color: var(--secondary);
+    }
+    .reflowBtn {
+        background-color: var(--primary-lighter);
+        border: 1px solid #444;
+        border-radius: 4px;
+        color: var(--text);
+        padding: 3px 10px;
+        font-family: inherit;
+        font-size: 0.8em;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .reflowBtn:hover {
+        background-color: #3d3d3d;
     }
 
     /* name and notes */

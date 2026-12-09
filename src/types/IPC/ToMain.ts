@@ -38,9 +38,11 @@ export enum ToMain {
     API_TRIGGER2 = "API_TRIGGER2",
     OPEN_FOLDER2 = "OPEN_FOLDER2",
     OPEN_FILE2 = "OPEN_FILE2",
-    RECEIVE_MIDI2 = "RECEIVE_MIDI2"
+    RECEIVE_MIDI2 = "RECEIVE_MIDI2",
+    PHONE_UPLOAD_FILE = "PHONE_UPLOAD_FILE"
 }
 export interface ToMainSendPayloads {
+    [ToMain.PHONE_UPLOAD_FILE]: { path: string; name: string }
     [ToMain.ALERT]: string
     [ToMain.TOAST]: string
     [ToMain.MENU]: string
@@ -52,7 +54,7 @@ export interface ToMainSendPayloads {
     [ToMain.CAPTURE_CANVAS]: { input: string; output: string; size: any; extension: string; config: any; id: string }
     [ToMain.REPLACE_MEDIA_PATHS]: any[]
     [ToMain.LESSONS_DONE]: { showId: string; status: { finished: number; failed: number } }
-    [ToMain.IMAGES_TO_SHOW]: { images: string[]; name: string }
+    [ToMain.IMAGES_TO_SHOW]: { images: string[]; name: string; category?: string }
     [ToMain.MEDIA_DOWNLOAD_PROGRESS]: { url: string; progress: number; total: number; status: "downloading" | "complete" | "error"; name?: string }
     [ToMain.PDF_IMPORT_PROGRESS]: { filePath: string; name: string; progress: number; total: number; status: "importing" | "complete" | "error"; message?: string }
     [ToMain.RTMP_STATUS]: { outputId: string; destinations: RtmpStatus }

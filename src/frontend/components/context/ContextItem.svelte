@@ -373,18 +373,33 @@
 
         // Media type
         type_default: () => {
+            if ($selected.id === "media") {
+                const type = $media[$selected.data[0]?.path || ""]?.videoType
+                enabled = !type
+                return
+            }
             const folderId = $selected.data[0]
             if (!folderId) return
             const folder = $mediaFolders[folderId]
             enabled = !folder?.mediaType
         },
         type_background: () => {
+            if ($selected.id === "media") {
+                const type = $media[$selected.data[0]?.path || ""]?.videoType
+                enabled = type === "background"
+                return
+            }
             const folderId = $selected.data[0]
             if (!folderId) return
             const folder = $mediaFolders[folderId]
             enabled = folder?.mediaType === "background"
         },
         type_foreground: () => {
+            if ($selected.id === "media") {
+                const type = $media[$selected.data[0]?.path || ""]?.videoType
+                enabled = type === "foreground"
+                return
+            }
             const folderId = $selected.data[0]
             if (!folderId) return
             const folder = $mediaFolders[folderId]

@@ -14,6 +14,7 @@
     import Tip from "../Tip.svelte"
 
     let mode = $popupData.mode
+    const startPage = $popupData.page || ""
     popupData.set({})
 
     const freeshow_formats = [
@@ -64,7 +65,8 @@
     ]
 
     const powerpoint_options = [
-        { name: "info.slides", description: "Imperfect formatting.", icon: "txt", click: pptText },
+        { name: "Como imagens (recomendado)", description: "Mantém o visual exatamente como no PowerPoint (fontes, cores, fundos). Usa o PowerPoint instalado.", icon: "pdf", click: pptImages },
+        { name: "Como texto editável", description: "Só o texto, a formatação pode mudar.", icon: "txt", click: pptText },
         { name: "PDF", description: "Requires LibreOffice installed.", icon: "pdf", click: libreOfficeConvert },
         { name: "PDF (Online)", description: "Requires network connection, and manual steps.", icon: "pdf", click: onlineConvert },
         { name: "Controller (Deprecated)", description: "Requires PowerPoint/Keynote installed. Useful for live streams, but buggy.", icon: "powerkey", click: pptController }
@@ -72,6 +74,10 @@
 
     function pptText() {
         sendMain(Main.IMPORT, { channel: "powerpoint", format: { name: "PowerPoint", extensions: ["ppt", "pptx"] } })
+        activePopup.set(null)
+    }
+    function pptImages() {
+        sendMain(Main.IMPORT, { channel: "powerpoint_images", format: { name: "PowerPoint", extensions: ["ppt", "pptx", "pps", "ppsx", "pptm", "odp"] } })
         activePopup.set(null)
     }
     function libreOfficeConvert() {
@@ -112,7 +118,7 @@
     //     activePopup.set("import_scripture")
     // }
 
-    let openedPage = ""
+    let openedPage = startPage === "powerpoint" ? "powerpoint" : ""
 </script>
 
 {#if openedPage === "powerpoint"}

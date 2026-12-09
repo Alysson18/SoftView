@@ -15,7 +15,6 @@
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import MaterialTextInput from "../inputs/MaterialTextInput.svelte"
     import MaterialToggleSwitch from "../inputs/MaterialToggleSwitch.svelte"
-    import { spotifyState } from "../output/preview/SpotifyManager"
     import { getGlobalGroupName } from "../show/tools/groups"
     import Center from "../system/Center.svelte"
     import CustomInput from "./CustomInput.svelte"
@@ -72,7 +71,6 @@
     let usedSections: string[] = []
 
     const obsEnabled = !!$obsData.enabled
-    const spotifyEnabled = !!$spotifyState
     const webRtcOutputs = Object.values($outputs).some((a) => a.webrtc)
     const rtmpOutputs = Object.values($outputs).some((a) => a.rtmp)
     const smartEnabled = !!$ai?.enabled
@@ -104,7 +102,6 @@
                 // remove any OBS ones if not enabled
                 if (id.startsWith("obs_") && !obsEnabled) return false
                 // remove any Spotify ones if not active
-                if (id.startsWith("spotify_") && !spotifyEnabled) return false
                 // remove WebRTC actions if no WebRTC outputs exist
                 if (id.includes("webrtc_") && !webRtcOutputs) return false
                 // remove RTMP actions if no RTMP outputs exist
@@ -115,7 +112,8 @@
                 // show if it has an input (because you probably want to have multiple)
                 // if (actionData[actionId]?.input) return true
                 // remove already added or custom ones
-                if (removeActions.includes(id) || (!actionData[id].canAddMultiple && existingActionsFiltered.includes(id))) return false
+                // SoftView: the same action can be used several times in one automation
+                if (removeActions.includes(id)) return false
                 // custom slide actions list
                 if (list && !full && !slideActions.includes(id)) return false
                 // if (list && id.includes("index_select")) return false

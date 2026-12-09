@@ -135,12 +135,16 @@ export class LyricSearch {
         } as LyricSearchResult
     }
 
+    // letras.mus.br blocks plain HTTP clients (403), so the Chromium network stack (net.fetch) is used
     private static getLetras = async (song: LyricSearchResult) => {
-        const url = `https://www.letras.mus.br/${song.key}`
-        const response = await axios.get(url)
-        const html = await response.data
-        if (typeof html !== "string") return ""
-        return this.getLyricFromHtml(html, /<div class=\"lyric-original\">([\s\S]*?)<\/div>/g)
+        try {
+            const url = `https://www.letras.mus.br/${song.key}/`
+            const html = await LyricSearch.ugFetch(url)
+            return this.getLyricFromHtml(html, /<div class=\"lyric-original\">([\s\S]*?)<\/div>/g)
+        } catch (err) {
+            console.error("Letras lyrics error:", err)
+            return ""
+        }
     }
 
     private static getLyricFromHtml = (songHtml: string, regex: RegExp) => {
@@ -153,7 +157,7 @@ export class LyricSearch {
             result = result.replaceAll("</p>", "\n\n")
             result = result.replaceAll("\n\n\n", "\n\n").replaceAll("\n\r\n\n", "\n\n")
             result = result.replace(/<[^>]*>?/gm, "")
-            result = result.replaceAll("&#39;", "'")
+            result = LyricSearch.decodeHtmlEntities(result.replaceAll("&#39;", "'"))
 
             const lines = result.split("\n")
             const newLines: string[] = []
@@ -169,8 +173,9 @@ export class LyricSearch {
 
     // ULTIMATE GUITAR
     private static ugHeaders = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
     }
 
     private static parseUGStore = (html: string) => {

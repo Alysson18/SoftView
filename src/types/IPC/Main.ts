@@ -193,10 +193,14 @@ export enum Main {
     AI_GET_STATUS = "AI_GET_STATUS",
     AI_SETUP = "AI_SETUP",
     AI_SET_KEY = "AI_SET_KEY",
-    AI_LLM_COMPLETE = "AI_LLM_COMPLETE"
+    AI_LLM_COMPLETE = "AI_LLM_COMPLETE",
+    // SoftView
+    PHONE_UPLOAD_START = "PHONE_UPLOAD_START",
+    PHONE_UPLOAD_STOP = "PHONE_UPLOAD_STOP"
 }
 
 export interface MainSendPayloads {
+    [Main.PHONE_UPLOAD_START]: { folder: string; port?: number }
     // DEV
     [Main.LOG]: any
     /////
@@ -312,6 +316,7 @@ export interface MainSendPayloads {
 }
 
 export interface MainReturnPayloads {
+    [Main.PHONE_UPLOAD_START]: { ok: boolean; port: number; token: string; folder: string; error?: string }
     // DEV
     [Main.IS_DEV]: boolean
     [Main.GET_CACHE_PATH]: string
