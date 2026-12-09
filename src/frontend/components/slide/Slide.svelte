@@ -231,7 +231,9 @@
     $: itemsList = clone(slide.items) || []
 
     // style template preview
-    $: if ($special.styleTemplatePreview !== false) updateItemsList(slide, currentStyle)
+    // SoftView: thumbnails follow the audience screen ("Público") style template, if it has one
+    $: styleTemplateActive = $special.styleTemplatePreview !== false && !!currentStyle[show?.reference?.type === "scripture" ? "templateScripture" : "template"]
+    $: if (styleTemplateActive) updateItemsList(slide, currentStyle)
     else itemsList = clone(slide.items) || []
     function updateItemsList(_updater: any = null, _style: any = null) {
         // template of the audience screen style (if it has one)
@@ -382,6 +384,8 @@
                                     clickRevealed={!!output?.clickRevealed}
                                     {centerPreview}
                                     preview
+                                    outputStyle={styleTemplateActive ? currentStyle : null}
+                                    styleTemplateUsed={styleTemplateActive}
                                     chords={item.chords?.enabled}
                                 />
                             {/if}
