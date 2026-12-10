@@ -16,6 +16,7 @@ export enum ToMain {
     REPLACE_MEDIA_PATHS = "REPLACE_MEDIA_PATHS",
     LESSONS_DONE = "LESSONS_DONE",
     IMAGES_TO_SHOW = "IMAGES_TO_SHOW",
+    SOFTVIEW_UPDATE = "SOFTVIEW_UPDATE",
     MEDIA_DOWNLOAD_PROGRESS = "MEDIA_DOWNLOAD_PROGRESS",
     PDF_IMPORT_PROGRESS = "PDF_IMPORT_PROGRESS",
     RTMP_STATUS = "RTMP_STATUS",
@@ -56,6 +57,7 @@ export interface ToMainSendPayloads {
     [ToMain.REPLACE_MEDIA_PATHS]: any[]
     [ToMain.LESSONS_DONE]: { showId: string; status: { finished: number; failed: number } }
     [ToMain.IMAGES_TO_SHOW]: { images: string[]; name: string; category?: string }
+    [ToMain.SOFTVIEW_UPDATE]: { state: "downloading" | "ready"; version: string; notes?: string }
     [ToMain.MEDIA_DOWNLOAD_PROGRESS]: { url: string; progress: number; total: number; status: "downloading" | "complete" | "error"; name?: string }
     [ToMain.PDF_IMPORT_PROGRESS]: { filePath: string; name: string; progress: number; total: number; status: "importing" | "complete" | "error"; message?: string }
     [ToMain.RTMP_STATUS]: { outputId: string; destinations: RtmpStatus }

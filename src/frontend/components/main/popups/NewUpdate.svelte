@@ -1,47 +1,59 @@
 <script lang="ts">
     import { Main } from "../../../../types/IPC/Main"
     import { sendMain } from "../../../IPC/main"
-    import { activePopup, popupData, special } from "../../../stores"
+    import { activePopup, popupData } from "../../../stores"
     import T from "../../helpers/T.svelte"
-    import HRule from "../../input/HRule.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
     import { registerPopupSubmit } from "../../../utils/popup"
 
-    registerPopupSubmit(download)
+    // SoftView: the update is already downloaded (GitHub Releases of Alysson18/SoftView)
 
-    let changelog = ($popupData.changelog || "").replaceAll("\r\n", "<br>").replaceAll("-", "•")
-    let latestVersion = $popupData.latestVersion
+    registerPopupSubmit(restartNow)
 
-    function download() {
-        const isBeta = latestVersion.includes("-beta")
-        sendMain(Main.URL, isBeta ? "https://github.com/ChurchApps/FreeShow/releases" : "https://freeshow.app/?download")
+    const rawNotes: string = $popupData.changelog || ""
+    // GitHub sends the release text as HTML, a plain text body is converted to line breaks
+    const changelog = /<[a-z][\s\S]*>/i.test(rawNotes) ? rawNotes : rawNotes.replaceAll("\r\n", "\n").replaceAll("\n", "<br>")
+    const latestVersion: string = $popupData.latestVersion || ""
 
+    function close() {
         activePopup.set(null)
         popupData.set({})
     }
+
+    function restartNow() {
+        sendMain(Main.INSTALL_UPDATE)
+        close()
+    }
 </script>
 
-{#if $special.autoUpdates}
-    <div class="auto_update">
-        <T id="about.download_auto" />
-    </div>
+<p class="info">
+    A versão <b>{latestVersion}</b> já foi baixada.<br />
+    Suas configurações, músicas e mídias são mantidas.
+</p>
 
-    <HRule title="setup.or" />
-{/if}
-
-<MaterialButton variant="contained" icon="download" on:click={download}>
-    <T id="about.download_latest" />
-</MaterialButton>
-
-<div class="changelog">
-    <h3 style="color: var(--text);text-decoration: underline solid var(--secondary);"><T id="about.changes" /></h3>
-    {@html changelog}
+<div class="buttons">
+    <MaterialButton variant="contained" icon="refresh" on:click={restartNow}>Reiniciar agora e atualizar</MaterialButton>
+    <MaterialButton variant="outlined" on:click={close}>Depois (instala ao fechar o app)</MaterialButton>
 </div>
 
+{#if changelog}
+    <div class="changelog">
+        <h3 style="color: var(--text);text-decoration: underline solid var(--secondary);"><T id="about.changes" /></h3>
+        {@html changelog}
+    </div>
+{/if}
+
 <style>
-    .auto_update {
+    .info {
         max-width: 650px;
-        font-size: 0.9em;
+        margin-bottom: 14px;
+        line-height: 1.5;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
     }
 
     .changelog {

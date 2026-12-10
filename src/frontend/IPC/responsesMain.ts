@@ -99,6 +99,7 @@ import type { MainReturnPayloads } from "./../../types/IPC/Main"
 import { Main } from "./../../types/IPC/Main"
 import { sendMain } from "./main"
 import { phoneFileReceived } from "../components/main/phoneUpload"
+import { softviewUpdate } from "../utils/checkForUpdates"
 
 type MainHandler<ID extends Main | ToMain> = (data: ID extends keyof ToMainSendPayloads ? ToMainSendPayloads[ID] : ID extends keyof MainReturnPayloads ? Awaited<MainReturnPayloads[ID]> : undefined) => void
 export type MainResponses = {
@@ -175,6 +176,7 @@ export const mainResponses: MainResponses = {
         activePopup.set("alert")
     },
     [ToMain.TOAST]: (a) => newToast(a),
+    [ToMain.SOFTVIEW_UPDATE]: (a) => softviewUpdate(a),
     // GPU health degradation notice (electron utils/gpu.ts, ~20s after start): verbose alert with what
     // happened, the implications, and concrete remediation. Composed here so every string is i18n'd.
     [ToMain.GPU_HEALTH]: (a) => {

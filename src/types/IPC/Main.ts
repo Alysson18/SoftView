@@ -68,6 +68,7 @@ export enum Main {
     ////
     SHOWS = "SHOWS",
     AUTO_UPDATE = "AUTO_UPDATE",
+    INSTALL_UPDATE = "INSTALL_UPDATE", // SoftView: restart now and install the downloaded update
     URL = "URL",
     LANGUAGE = "LANGUAGE",
     GET_PATHS = "GET_PATHS",

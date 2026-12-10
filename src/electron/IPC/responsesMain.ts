@@ -43,7 +43,7 @@ import { closeMidiInPorts, getMidiInputs, getMidiOutputs, receiveMidi, sendMidi 
 import { deleteShows, deleteShowsNotIndexed, getAllShows, getEmptyShows, refreshAllShows } from "../utils/shows"
 import { correctSpelling } from "../utils/spellcheck"
 import { executeSpotifyCommand, getSpotifyState } from "../utils/spotify"
-import checkForUpdates from "../utils/updater"
+import checkForUpdates, { installUpdateNow } from "../utils/updater"
 import { startPhoneUpload, stopPhoneUpload } from "../utils/phoneUpload"
 import { sendToMain } from "./main"
 
@@ -92,6 +92,7 @@ export const mainResponses: MainResponses = {
     // MAIN
     [Main.SHOWS]: (() => loadShowsAsync()) as any,
     [Main.AUTO_UPDATE]: () => checkForUpdates(),
+    [Main.INSTALL_UPDATE]: () => installUpdateNow(),
     [Main.URL]: (data) => openURL(data),
     [Main.LANGUAGE]: (data) => setGlobalMenu(data.strings),
     [Main.GET_PATHS]: () => getPaths(),

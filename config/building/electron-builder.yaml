@@ -1,4 +1,11 @@
 appId: app.softview
+
+# SoftView: installers + latest.yml go to the GitHub Releases of the SoftView repo (used by the auto updater)
+publish:
+    provider: github
+    owner: Alysson18
+    repo: SoftView
+    releaseType: draft # review the text, then click "Publish release" on GitHub to deliver the update
 productName: SoftView
 artifactName: SoftView-${version}-${arch}.${ext}
 
